@@ -25,7 +25,7 @@
   margin: 0; padding: 1rem;
   font-family: 'Roboto Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
   font-size: 12px; line-height: 1.35;
-  white-space: pre; overflow-x: auto;
+  white-space: pre; overflow-x: auto; position: relative;
   background: #fafafa; border: 1px solid #e8eaed; border-radius: 4px;
   max-height: 70vh; overflow-y: auto;
 }
@@ -59,6 +59,7 @@
 .var-bars .nt { fill: var(--vdj-teal-light, #a9dcd9); }
 .var-bars .aa { fill: var(--vdj-teal, #188080); }
 .var-bars .hit { fill: transparent; }
+.var-bars .codon { cursor: pointer; }
 .var-bars .codon:hover .hit { fill: rgba(24, 128, 128, 0.12); }
 .var-regions { display: flex; font-size: 0.72rem; line-height: 1.2; }
 .var-region {
@@ -70,3 +71,7 @@
 .var-region span { overflow: hidden; text-overflow: ellipsis; }
 .var-region.cdr { background: #e6f3f2; }
 .var-region.cdr b { color: var(--vdj-teal-dark, #0e5757); }
+.codon-mark {
+  position: absolute; pointer-events: none; border-radius: 2px;
+  background: rgba(24, 128, 128, 0.14); outline: 1px solid rgba(24, 128, 128, 0.5);
+}

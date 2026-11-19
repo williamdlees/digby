@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { catchError } from 'rxjs/operators';
@@ -28,7 +28,10 @@ export class DashRefbookAlignmentComponent implements OnInit, OnChanges {
   codonWrap = 20;
   legend: { label: string; name: string }[] = [];
   /** The alignment by line; a line that starts with a name gets that name as a link. */
-  rows: { name?: string; full?: string; rest: string }[] = [];
+  rows: { name?: string; full?: string; rest: string; ruler?: { text: string; codon?: number }[] }[] = [];
+  /** Box over the codon column a bar click jumped to, in the alignment's own coordinates. */
+  mark: { left: number; top: number; width: number; height: number } | null = null;
+  @ViewChild('alignText') alignText?: ElementRef<HTMLPreElement>;
   showLegend = false;
   /** Summary drawn above the alignment: how many alleles differ at each codon, and in which IMGT region. */
   profile: { codons: CodonVariability[]; alleles: number } = { codons: [], alleles: 0 };
@@ -80,6 +83,28 @@ export class DashRefbookAlignmentComponent implements OnInit, OnChanges {
     }) : [];
   }
 
+  /** Scroll the alignment to a codon and box its column for the block it is in. */
+  jumpTo(codon: number) {
+    const pre = this.alignText?.nativeElement;
+    const no = pre?.querySelector<HTMLElement>(`[data-codon="${codon}"]`);
+    if (!pre || !no) {
+      return;
+    }
+    // the ruler number starts one character into its codon, which is three characters wide
+    const ch = no.offsetWidth / (no.textContent?.length || 1);
+    const next = [...pre.querySelectorAll<HTMLElement>('[data-codon]')].find(e => e.offsetTop > no.offsetTop);
+    const bottom = next ? next.offsetTop - ch : pre.scrollHeight;
+    this.mark = { left: no.offsetLeft - ch, top: no.offsetTop, width: 3 * ch, height: bottom - no.offsetTop };
+    // the alignment scrolls inside its own box: bring the block's ruler to its top, and sideways only
+    // as far as needed, so the allele names stay in view when the codon already is
+    const right = no.offsetLeft + 3 * ch;
+    pre.scrollTo({
+      top: no.offsetTop - ch,
+      left: right > pre.scrollLeft + pre.clientWidth ? right - pre.clientWidth + 2 * ch : pre.scrollLeft,
+    });
+    pre.scrollIntoView({ block: 'nearest' });
+  }
+
   regionOf(codon: number): string {
     const r = this.regions.find(x => codon >= x.start && codon <= x.end);
     return r ? ` (${r.name})` : '';
@@ -121,8 +146,16 @@ export class DashRefbookAlignmentComponent implements OnInit, OnChanges {
         // ruler and translation lines start with spaces; allele lines start with the (maybe shortened) name
         this.rows = data.alignment.split('\n').map(line => {
           const m = /^(\S+)(.*)$/.exec(line);
-          return m ? { name: m[1], full: data.legend?.[m[1]] ?? m[1], rest: m[2] } : { rest: line };
+          if (m) {
+            return { name: m[1], full: data.legend?.[m[1]] ?? m[1], rest: m[2] };
+          }
+          // the codon-number ruler: each number gets its own span so a bar click can find it
+          const ruler = /^\s+\d[\d\s]*$/.test(line)
+            ? line.match(/\d+|\D+/g).map(text => /\d/.test(text) ? { text, codon: +text } : { text })
+            : undefined;
+          return { rest: line, ruler };
         });
+        this.mark = null;
         this.summarise(data.segment);
       });
   }

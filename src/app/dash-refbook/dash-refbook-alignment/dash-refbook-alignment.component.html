@@ -53,8 +53,8 @@
           }
           @for (c of profile.codons; track c.codon) {
             @if (c.nt) {
-              <g class="codon">
-                <title>Codon {{ c.codon }}{{ regionOf(c.codon) }}: {{ c.nt }} of {{ profile.alleles }} alleles differ, {{ c.aa }} change the amino acid</title>
+              <g class="codon" (click)="jumpTo(c.codon)">
+                <title>Codon {{ c.codon }}{{ regionOf(c.codon) }}: {{ c.nt }} of {{ profile.alleles }} alleles differ, {{ c.aa }} change the amino acid. Click to find it in the alignment.</title>
                 <!-- full-height hit area: the bars themselves are a few pixels -->
                 <rect class="hit" [attr.x]="c.codon - 1" y="0" width="1" [attr.height]="barHeight"></rect>
                 <rect class="nt" [attr.x]="c.codon - 0.9" [attr.y]="barY(c.nt)" width="0.8" [attr.height]="barHeight - barY(c.nt)"></rect>
@@ -75,6 +75,6 @@
         }
       </figure>
     }
-    <pre class="alignment-text">@for (row of rows; track $index) {@if (row.name) {<button type="button" class="allele-link" (click)="drill.drill('allele', row.full)">{{ row.name }}</button>}{{ row.rest }}{{ '\n' }}}</pre>
+    <pre class="alignment-text" #alignText>@if (mark) {<span class="codon-mark" [style.left.px]="mark.left" [style.top.px]="mark.top" [style.width.px]="mark.width" [style.height.px]="mark.height"></span>}@for (row of rows; track $index) {@if (row.name) {<button type="button" class="allele-link" (click)="drill.drill('allele', row.full)">{{ row.name }}</button>}@if (row.ruler) {@for (p of row.ruler; track $index) {@if (p.codon) {<span [attr.data-codon]="p.codon">{{ p.text }}</span>} @else {{{ p.text }}}}} @else {{{ row.rest }}}{{ '\n' }}}</pre>
   }
 </div>

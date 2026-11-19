@@ -143,7 +143,7 @@
         <!-- Restricts every panel, by resolving to an allele list that rides the
              existing `alleles` parameter. A slider only appears for a database
              actually being read. -->
-        @if (showGenomicRange || showAirrseqRange) {
+        @if (showGenomicRange || showAirrseqRange || combinedCount) {
           <section class="rail-section" [class.not-applied]="railScoped">
             <h3 class="rail-heading">
               Seen in
@@ -178,8 +178,16 @@
               <div class="range-ends"><span>0</span><span>{{ maxGenomic }}</span></div>
             }
 
+            @if (combinedCount) {
+              <label class="rail-check"
+                     title="Calls such as IGHV1-69*01_12_13 name alleles the sequenced region cannot tell apart">
+                <input type="checkbox" [checked]="hideCombined" (change)="toggleCombined()">
+                Hide combined calls ({{ combinedCount }})
+              </label>
+            }
+
             <p class="rail-note">
-              @if (countFilterActive) {
+              @if (countFilterActive || combinedHidden) {
                 <strong>{{ passingCount }}</strong> of {{ alleleCounts.length }} alleles
                 pass, across every panel.
               } @else {

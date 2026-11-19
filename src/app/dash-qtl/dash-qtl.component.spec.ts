@@ -178,6 +178,23 @@ describe('QTL dashboard state', () => {
     expect(component.pairingConditional).toBe('P(D|J)');
     expect(component.projectsFor()).toEqual([]);
     expect(component.lociFor()).toEqual([]);
+    expect(component.currentProjectLinks).toEqual({});
+  });
+
+  it('offers the chosen project\'s article and help page, where its database names them', () => {
+    const links = { article_url: 'https://doi.org/10.1/a', help_url: 'https://example.org/help/a' };
+    api.speciesAndLoci.mockReturnValue(of({
+      species: ['Human'], loci: { Human: ['IGH', 'IGK'] },
+      datasets: [
+        { species: 'Human', locus: 'IGH', project: 'Study A' },
+        { species: 'Human', locus: 'IGK', project: 'Study B' },
+      ],
+      links: { Human: { 'Study A': links } },
+    }));
+    initialize({ species: 'Human', project: 'Study A' });
+    expect(component.currentProjectLinks).toEqual(links);
+    component.selection = { ...component.selection, project: 'Study B' };
+    expect(component.currentProjectLinks).toEqual({});
   });
 
   it('surfaces a catalogue failure without issuing other requests', () => {

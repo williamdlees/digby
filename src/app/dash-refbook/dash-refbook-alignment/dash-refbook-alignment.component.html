@@ -53,8 +53,10 @@
           }
           @for (c of profile.codons; track c.codon) {
             @if (c.nt) {
-              <g>
+              <g class="codon">
                 <title>Codon {{ c.codon }}{{ regionOf(c.codon) }}: {{ c.nt }} of {{ profile.alleles }} alleles differ, {{ c.aa }} change the amino acid</title>
+                <!-- full-height hit area: the bars themselves are a few pixels -->
+                <rect class="hit" [attr.x]="c.codon - 1" y="0" width="1" [attr.height]="barHeight"></rect>
                 <rect class="nt" [attr.x]="c.codon - 0.9" [attr.y]="barY(c.nt)" width="0.8" [attr.height]="barHeight - barY(c.nt)"></rect>
                 <rect class="aa" [attr.x]="c.codon - 0.9" [attr.y]="barY(c.aa)" width="0.8" [attr.height]="barHeight - barY(c.aa)"></rect>
               </g>

@@ -58,6 +58,8 @@
 .var-bars .cdr-bg { fill: #e6f3f2; }
 .var-bars .nt { fill: var(--vdj-teal-light, #a9dcd9); }
 .var-bars .aa { fill: var(--vdj-teal, #188080); }
+.var-bars .hit { fill: transparent; }
+.var-bars .codon:hover .hit { fill: rgba(24, 128, 128, 0.12); }
 .var-regions { display: flex; font-size: 0.72rem; line-height: 1.2; }
 .var-region {
   flex-basis: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;

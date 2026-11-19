@@ -38,6 +38,13 @@ describe('reference dashboard plots', () => {
       component.ngOnInit();
       vi.runAllTimers();
       expect(api.getAscsOverview).toHaveBeenCalledWith('Human', 'IGH', 'V1', 'genomic,airrseq', undefined, undefined, undefined);
+      // by default each bar is the share of its own cohort (10 genomic-only, 12 AIRR-seq-only, 5 shared)
+      expect(component.plotData).toEqual([
+        expect.objectContaining({ name: 'Genomic only', x: [null, null, 100 * 1 / 10] }),
+        expect.objectContaining({ name: 'AIRR-seq only', x: [null, null, 100 * 2 / 12] }),
+        expect.objectContaining({ name: 'Both', x: [null, 100 * 1 / 5, 100 * 3 / 5] }),
+      ]);
+      component.setScale('count');
       expect(component.plotData).toEqual([
         expect.objectContaining({ name: 'Genomic only', x: [null, null, 1] }),
         expect.objectContaining({ name: 'AIRR-seq only', x: [null, null, 2] }),
@@ -46,7 +53,7 @@ describe('reference dashboard plots', () => {
       expect(component.unobserved).toBe(1);
       expect(component.cohort).toEqual({ genomic: 10, airrseq: 12, shared: 5 });
       component.setSort('name');
-      component.onPlotClick({ points: [{ customdata: 'IGHV1*02' }] });
+      component.onPlotClick({ points: [{ customdata: ['IGHV1*02', 1] }] });
       expect(drill.drill).toHaveBeenCalledWith('allele', 'IGHV1*02');
       component.toggleProjects();
       expect(api.getProjects).toHaveBeenCalledWith('Human', 'IGH', 'genomic,airrseq');
@@ -136,6 +143,8 @@ describe('reference dashboard plots', () => {
       component.selection = { ...selection, sources: ['airrseq'] };
       component.ngOnInit();
       vi.runAllTimers();
+      expect(component.plotData).toEqual([expect.objectContaining({ name: 'AIRR-seq', x: [100, null] })]);
+      component.setScale('count');
       expect(component.plotData).toEqual([expect.objectContaining({ name: 'AIRR-seq', x: [2, null] })]);
       expect(component.scopeDescription).toContain('from AIRR-seq data');
       component.toggleProjects();

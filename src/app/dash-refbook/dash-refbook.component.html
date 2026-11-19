@@ -18,7 +18,7 @@
             Analyses
             @if (!showGallery) {
               <button type="button" class="heading-toggle" (click)="analysesOpen = !analysesOpen"
-                      [attr.aria-expanded]="analysesOpen">{{ analysesOpen ? 'Fold' : 'All' }}</button>
+                      [attr.aria-expanded]="analysesOpen">{{ analysesOpen ? 'Hide list' : 'Show all' }}</button>
             }
           </h3>
           @if (showGallery || analysesOpen) {
@@ -49,14 +49,11 @@
             </ul>
           }
           } @else if (activePanel) {
-            <ul class="panel-list">
-              <li>
-                <button type="button" class="panel-link on" (click)="analysesOpen = true"
-                        title="Show every analysis">
-                  <span class="panel-name">{{ activePanel.label }}</span>
-                </button>
-              </li>
-            </ul>
+            <button type="button" class="panel-switch" (click)="analysesOpen = true"
+                    aria-expanded="false" title="Show every analysis to switch to another">
+              <span class="panel-name">{{ activePanel.label }}</span>
+              <span class="panel-switch-cue">Change ▾</span>
+            </button>
           }
         </section>
 

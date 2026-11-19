@@ -86,6 +86,13 @@
 .panel-link.on, .panel-link.on:hover { background: var(--vdj-teal); color: #fff; font-weight: 500; }
 .panel-link:disabled { color: #9aa0a6; cursor: not-allowed; }
 .panel-lock { opacity: 0.6; }
+.panel-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  width: 100%; padding: 0.35rem 0.5rem; border: 1px solid var(--vdj-teal); border-radius: 4px;
+  background: #fff; text-align: left; font-size: 0.85rem; font-weight: 500; color: #202124; cursor: pointer;
+}
+.panel-switch:hover { background: var(--vdj-teal-wash); }
+.panel-switch-cue { flex: none; font-size: 0.72rem; font-weight: 500; color: var(--vdj-teal); }
 
 /* -------------------------------------------------------------- the canvas */
 .dash-canvas { padding: 0.75rem 1rem 2rem; min-width: 0; }

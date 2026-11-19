@@ -27,7 +27,7 @@
 }
 
 .rail-section + .rail-section {
-  margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid #e8eaed;
+  margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid #e8eaed;
 }
 .rail-heading {
   display: flex; justify-content: space-between; align-items: baseline;
@@ -35,6 +35,12 @@
   font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
   text-transform: uppercase; color: #5f6368;
 }
+.heading-toggle {
+  border: 0; background: none; padding: 0;
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0; text-transform: none;
+  color: var(--vdj-teal); cursor: pointer;
+}
+.heading-toggle:hover { text-decoration: underline; }
 .heading-note { font-weight: 400; letter-spacing: 0; text-transform: none; color: #80868b; }
 
 .rail-label {
@@ -63,11 +69,12 @@
 .group-name {
   margin: 0.4rem 0 0.25rem; font-size: 0.72rem; color: #80868b;
 }
-.panel-list { list-style: none; margin: 0; padding: 0; }
+/* two columns: the names are short, and one per row pushed the gene list off a 1024x768 screen */
+.panel-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px 4px; }
 .panel-link {
   display: flex; align-items: center; justify-content: space-between;
   width: 100%; border: 0; background: none; text-align: left;
-  padding: 0.3rem 0.5rem; border-radius: 4px;
+  padding: 0.2rem 0.5rem; border-radius: 4px;
   font-size: 0.85rem; color: #3c4043; cursor: pointer;
 }
 .panel-link:hover:not(:disabled) { background: var(--vdj-teal-wash); }

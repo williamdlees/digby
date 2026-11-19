@@ -44,6 +44,8 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
 
   /** The rail collapses so a plot can use the full width when needed. */
   railOpen = true;
+  /** With an analysis open the list folds to that one line, so the gene list fits a 1024x768 screen; the canvas header also leads back to every analysis. */
+  analysesOpen = false;
   readonly dataSources = DATA_SOURCES;
   readonly sourceLabels = DATA_SOURCE_LABELS;
 
@@ -338,6 +340,7 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
     }
     this.activePanelId = panel.id;
     this.showGallery = false;
+    this.analysesOpen = false;
     this.writeToUrl();
   }
 

@@ -12,7 +12,7 @@ import {
   countFilterExcludesAll,
 } from '../shared/models/species-gene-selection.model';
 import { DASH_PANELS, DashPanel, PANEL_GROUPS, panelBlockedReason } from './dash-panels';
-import { segmentLabel, segmentsIn } from '../shared/models/gene-naming';
+import { isCombinedCall, segmentLabel, segmentsIn } from '../shared/models/gene-naming';
 import { CheckDropdownComponent, CheckOption } from './check-dropdown/check-dropdown.component';
 import { GenePickerComponent } from './gene-picker/gene-picker.component';
 import { GeneTableSelectorComponent } from '../gene-table-selector/gene-table-selector.component';
@@ -44,6 +44,8 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
 
   /** The rail collapses so a plot can use the full width when needed. */
   railOpen = true;
+  /** With an analysis open the list folds to that one line, so the gene list fits a 1024x768 screen; the canvas header also leads back to every analysis. */
+  analysesOpen = false;
   readonly dataSources = DATA_SOURCES;
   readonly sourceLabels = DATA_SOURCE_LABELS;
 
@@ -159,14 +161,32 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
     this.applySampleFilters();
   }
 
+  /** Combined calls (IGHV1-69*01_12_13) are hidden by default: they would otherwise sit beside, and draw counts away from, the alleles they combine. */
+  hideCombined = true;
+
+  get combinedCount(): number {
+    return this.alleleCounts.filter(a => isCombinedCall(a.name)).length;
+  }
+
+  get combinedHidden(): boolean {
+    return this.hideCombined && this.combinedCount > 0;
+  }
+
+  toggleCombined(): void {
+    this.hideCombined = !this.hideCombined;
+    this.applySampleFilters();
+  }
+
   /** Allele names clearing every active threshold, or undefined when none is set. */
   private passingAlleles(): string[] | undefined {
-    if (!this.countFilterActive) {
+    if (!this.countFilterActive && !this.combinedHidden) {
       return undefined;
     }
     return this.alleleCounts
       .filter(a => (!this.showGenomicRange || a.genomic >= this.minGenomic)
                 && (!this.showAirrseqRange || a.airrseq >= this.minAirrseq))
+      // an allele asked for by name (a link, a click) stays, combined or not
+      .filter(a => !this.combinedHidden || !isCombinedCall(a.name) || this.selectedAlleles.includes(a.name))
       .map(a => a.name);
   }
 
@@ -338,6 +358,7 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
     }
     this.activePanelId = panel.id;
     this.showGallery = false;
+    this.analysesOpen = false;
     this.writeToUrl();
   }
 

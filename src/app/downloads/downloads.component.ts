@@ -42,7 +42,9 @@ export class DownloadsComponent implements OnInit {
   }
 
   private show(species: string, dataset: string): void {
-    this.species = this.speciesList.includes(species) ? species : this.speciesList[0] || '';
+    // Human first when no species is asked for: the API lists species alphabetically, so Rhesus Macaque came first
+    this.species = this.speciesList.includes(species) ? species
+      : this.speciesList.includes('Human') ? 'Human' : this.speciesList[0] || '';
     this.studies = null;
     this.error = null;
     if (!this.species) {

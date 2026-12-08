@@ -70,7 +70,7 @@ export class HomeComponent implements OnInit {
     if (open && !this.dlSpeciesList.length) {
       this.repseqService.getSpeciesApi().subscribe((species: string[]) => {
         this.dlSpeciesList = species;
-        this.selectDownloadSpecies(species[0]);
+        this.selectDownloadSpecies(species.includes('Human') ? 'Human' : species[0]);
       });
     }
   }

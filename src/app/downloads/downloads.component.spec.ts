@@ -55,6 +55,15 @@ describe('downloads selection', () => {
     expect(api.getDataSetInfoApi).toHaveBeenCalledWith('Human', 'IGH');
   });
 
+  it('opens on Human when no species is named, even when the API lists another first', () => {
+    route.queryParamMap = of(convertToParamMap({}));
+    api.getSpeciesApi.mockReturnValue(of(['Rhesus Macaque', 'Human']));
+    const downloads = component();
+    downloads.ngOnInit();
+    expect(downloads.species).toBe('Human');
+    expect(api.getDataSetInfoApi).toHaveBeenCalledWith('Human', 'IGH');
+  });
+
   it('does not request studies when no species or datasets are available', () => {
     api.getSpeciesApi.mockReturnValueOnce(of([]));
     const downloads = component();

@@ -177,6 +177,9 @@ export class DashQtlComponent implements OnInit, OnDestroy {
    */
   datasets: { species: string; locus: string; project: string | null }[] = [];
 
+  /** The article and help page each project's database was built with, by species then project. */
+  projectLinks: Record<string, Record<string, { article_url?: string; help_url?: string }>> = {};
+
   loading = false;
   error: string | null = null;
 
@@ -211,6 +214,7 @@ export class DashQtlComponent implements OnInit, OnDestroy {
         this.species = result.species ?? [];
         this.loci = result.loci ?? {};
         this.datasets = result.datasets ?? [];
+        this.projectLinks = result.links ?? {};
         // a server with no scans built: say so, rather than letting a panel opened from a link report its own 404
         if (!this.species.length) {
           this.error = 'No guQTL results are available on this server';
@@ -264,6 +268,11 @@ export class DashQtlComponent implements OnInit, OnDestroy {
   /** Whether there is a choice to offer. One project needs no picker. */
   get hasProjectChoice(): boolean {
     return this.projectsFor(this.selection.species).length > 1;
+  }
+
+  /** The chosen project's article and help page, if its database names them. */
+  get currentProjectLinks(): { article_url?: string; help_url?: string } {
+    return this.projectLinks[this.selection.species ?? '']?.[this.selection.project ?? ''] ?? {};
   }
 
   /** The project in words, for the places that name the cohort. */

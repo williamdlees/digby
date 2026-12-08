@@ -38,6 +38,8 @@ export class QtlService {
     species: string[];
     loci: Record<string, string[]>;
     projects: Record<string, string[]>;
+    /** Per species and project, the study's article and help page, where the database was built with them. */
+    links?: Record<string, Record<string, { article_url?: string; help_url?: string }>>;
     datasets: { species: string; locus: string; project: string | null }[];
   }> {
     return this.http.get<any>(`${this.base}/species_and_loci`);

@@ -87,7 +87,9 @@ describe('reference sequence views', () => {
     expect(component.profile).toEqual({
       alleles: 2, codons: [{ codon: 1, nt: 1, aa: 1 }, { codon: 2, nt: 1, aa: 0 }],
     });
-    expect(component.rows[0]).toEqual({ rest: '      1   2' });
+    expect(component.rows[0]).toEqual({ rest: '      1   2', ruler: [
+      { text: '      ' }, { text: '1', codon: 1 }, { text: '   ' }, { text: '2', codon: 2 },
+    ] });
     expect(component.rows[1]).toEqual({ name: 'ref', full: 'IGHV1*01', rest: '   AAA CCC' });
     component.codonWrap = 10;
     component.onWrapChange();

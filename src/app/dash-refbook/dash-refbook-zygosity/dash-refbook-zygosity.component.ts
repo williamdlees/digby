@@ -310,5 +310,20 @@ plt.show()
         }
       },
     });
+    // UpSet.js draws the labels itself and redraws on every hover, so the full names go on after each draw
+    setTimeout(() => this.titleSetLabels(el));
+  }
+
+  /** A native tooltip with the full allele name on each shortened set label. */
+  private titleSetLabels(el: HTMLDivElement) {
+    el.querySelectorAll('text').forEach(text => {
+      const label = text.textContent?.trim() ?? '';
+      const full = this.fullNameOf.get(label);
+      if (full && full !== label && !text.querySelector('title')) {
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = full;
+        text.appendChild(title);
+      }
+    });
   }
 }

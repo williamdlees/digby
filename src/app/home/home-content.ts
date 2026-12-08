@@ -22,6 +22,10 @@ export const QUESTIONS: (LinkItem & { kind: string })[] = [
 ];
 
 export const ENTRY_CARDS: { title: string, text: string, icon: string, source: 'airrseq' | 'genomic' | 'brand', main: LinkItem, links: LinkItem[] }[] = [
+  { title: 'Dashboards', icon: 'dashboard', source: 'brand',
+    text: 'Interactive views of alleles and gene-usage QTL.',
+    main: { label: 'Allele Reference', route: '/dash_refbook' },
+    links: [{ label: 'Gene Usage QTL', route: '/dash_qtl' }, { label: 'Reports', route: '/reports' }] },
   { title: 'AIRR-Seq Data', icon: 'insert_chart', source: 'airrseq',
     text: 'Genotypes and haplotypes inferred from repertoires, with downloadable annotations.',
     main: { label: 'Explore AIRR-Seq Data', route: '/datarep' },
@@ -30,10 +34,6 @@ export const ENTRY_CARDS: { title: string, text: string, icon: string, source: '
     text: 'Alleles from long-read sequencing of the germline loci.',
     main: { label: 'Explore Genomic Data', route: '/datagen' },
     links: [{ label: 'Samples', route: '/genesample/null' }, { label: 'Genes', route: '/genetable' }, { label: 'Gene browser', route: '/genebrowser/Human/IGH' }] },
-  { title: 'Dashboards', icon: 'dashboard', source: 'brand',
-    text: 'Interactive views of alleles and gene-usage QTL.',
-    main: { label: 'Allele Reference', route: '/dash_refbook' },
-    links: [{ label: 'Gene Usage QTL', route: '/dash_qtl' }, { label: 'Reports', route: '/reports' }] },
 ];
 
 export const CITATION = {

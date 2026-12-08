@@ -14,7 +14,14 @@
              refine them. Below the four filter sections they started 1550px down,
              which is off the bottom of a laptop screen on arrival. -->
         <section class="rail-section">
-          <h3 class="rail-heading">Analyses</h3>
+          <h3 class="rail-heading">
+            Analyses
+            @if (!showGallery) {
+              <button type="button" class="heading-toggle" (click)="analysesOpen = !analysesOpen"
+                      [attr.aria-expanded]="analysesOpen">{{ analysesOpen ? 'Hide list' : 'Show all' }}</button>
+            }
+          </h3>
+          @if (showGallery || analysesOpen) {
           <ul class="panel-list">
             <li>
               <button type="button" class="panel-link home-link"
@@ -41,6 +48,13 @@
               }
             </ul>
           }
+          } @else if (activePanel) {
+            <button type="button" class="panel-switch" (click)="analysesOpen = true"
+                    aria-expanded="false" title="Show every analysis to switch to another">
+              <span class="panel-name">{{ activePanel.label }}</span>
+              <span class="panel-switch-cue">Change ▾</span>
+            </button>
+          }
         </section>
 
         <!-- The four filter sections share one banner. Analyses first reads well,
@@ -48,10 +62,9 @@
              which is backwards: one selection feeds all of them. The banner says
              so, and the dimming below marks the exceptions. -->
         <div class="rail-filters">
-          <p class="filters-banner">
+          <p class="filters-banner" title="One selection, shared by every analysis. A dimmed control does not reach the one that is open.">
             <span class="filters-title">Filters</span>
-            <span class="filters-note">One selection, shared by every analysis. A dimmed
-              control does not reach the one that is open.</span>
+            <span class="filters-note">Shared by every analysis</span>
           </p>
 
         <section class="rail-section">
@@ -92,6 +105,23 @@
           </div>
         </section>
 
+        <!-- Genes straight after the dataset: it is the choice most visits make, and below the
+             sample filters it fell off a 1024x768 screen. -->
+        <section class="rail-section" [class.not-applied]="railScoped">
+          <h3 class="rail-heading">
+            Genes
+            @if (railScoped) {
+              <span class="scoped-tag">{{ scopedNote }}</span>
+            } @else {
+              <span class="heading-note">{{ selection.ascs?.length ?? 0 }} of {{ maxGenes }}</span>
+            }
+          </h3>
+          <app-gene-picker [genes]="availableAscs" [selected]="selection.ascs ?? []"
+                           [loading]="ascLoading" [error]="ascError" [max]="maxGenes"
+                           (selectedChange)="onGenesChange($event)">
+          </app-gene-picker>
+        </section>
+
         <section class="rail-section" [class.not-applied]="railScoped">
           <h3 class="rail-heading">
             Samples
@@ -110,7 +140,7 @@
         <!-- Restricts every panel, by resolving to an allele list that rides the
              existing `alleles` parameter. A slider only appears for a database
              actually being read. -->
-        @if (showGenomicRange || showAirrseqRange) {
+        @if (showGenomicRange || showAirrseqRange || combinedCount) {
           <section class="rail-section" [class.not-applied]="railScoped">
             <h3 class="rail-heading">
               Seen in
@@ -145,8 +175,16 @@
               <div class="range-ends"><span>0</span><span>{{ maxGenomic }}</span></div>
             }
 
+            @if (combinedCount) {
+              <label class="rail-check"
+                     title="Calls such as IGHV1-69*01_12_13 name alleles the sequenced region cannot tell apart">
+                <input type="checkbox" [checked]="hideCombined" (change)="toggleCombined()">
+                Hide combined calls ({{ combinedCount }})
+              </label>
+            }
+
             <p class="rail-note">
-              @if (countFilterActive) {
+              @if (countFilterActive || combinedHidden) {
                 <strong>{{ passingCount }}</strong> of {{ alleleCounts.length }} alleles
                 pass, across every panel.
               } @else {
@@ -156,20 +194,6 @@
           </section>
         }
 
-        <section class="rail-section" [class.not-applied]="railScoped">
-          <h3 class="rail-heading">
-            Genes
-            @if (railScoped) {
-              <span class="scoped-tag">{{ scopedNote }}</span>
-            } @else {
-              <span class="heading-note">{{ selection.ascs?.length ?? 0 }} of {{ maxGenes }}</span>
-            }
-          </h3>
-          <app-gene-picker [genes]="availableAscs" [selected]="selection.ascs ?? []"
-                           [loading]="ascLoading" [error]="ascError" [max]="maxGenes"
-                           (selectedChange)="onGenesChange($event)">
-          </app-gene-picker>
-        </section>
         </div>
 
       </div>

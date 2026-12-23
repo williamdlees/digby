@@ -177,7 +177,7 @@
 
             @if (combinedCount) {
               <label class="rail-check"
-                     title="Calls such as IGHV1-69*01_12_13 name alleles the sequenced region cannot tell apart">
+                     title="Calls such as IGHV1-69*01_12_13 which were inferred from AIRR-seq repertoires that did not cover the entire V-REGION">
                 <input type="checkbox" [checked]="hideCombined" (change)="toggleCombined()">
                 Hide combined calls ({{ combinedCount }})
               </label>

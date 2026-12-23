@@ -61,10 +61,10 @@ export function nameDifferences(name: string): number {
   return cut < 0 ? 0 : name.slice(cut + 1).split('_').length;
 }
 
-/** A call that names several alleles the sequenced region cannot tell apart, such as IGHV1-69*01_12_13: only allele
- *  numbers after the star. Novel alleles (*01_a235g) and genomic hash names (*01_0756, four characters) are not. */
+/** A call that names several alleles the sequenced region cannot tell apart, such as IGHV1-69*01_12_13: allele numbers after the star, optionally followed by a
+ *  mutation suffix (_g163a). Novel alleles (*01_a235g) and genomic hash names (*01_0756, four characters) are not. */
 export function isCombinedCall(name: string): boolean {
-  return /\*\d{2,3}(?:_\d{2,3})+$/.test(name ?? '');
+  return /\*\d{2,3}(?:_\d{2,3})+(?:_[A-Za-z]\w*)?$/.test(name ?? '');
 }
 
 /** One name, with no knowledge of its neighbours - use only where a clash is impossible. */

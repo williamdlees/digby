@@ -48,6 +48,16 @@
               are not pooled across them, so every number on the page is this
               project's.@if (!hasProjectChoice) { It is the only one loaded.}
             </p>
+            @if (currentProjectLinks.article_url || currentProjectLinks.help_url) {
+              <p class="rail-note project-links">
+                @if (currentProjectLinks.article_url) {
+                  <a [href]="currentProjectLinks.article_url" target="_blank" rel="noopener">Journal article</a>
+                }
+                @if (currentProjectLinks.help_url) {
+                  <a [href]="currentProjectLinks.help_url" target="_blank" rel="noopener">Help on this project</a>
+                }
+              </p>
+            }
           }
           @if (ascs.length) {
             <p class="rail-note">

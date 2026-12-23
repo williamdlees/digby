@@ -149,6 +149,15 @@ constructor(private refbookService: RefbookService, private drill: DashDrillServ
     if (this.lastOverview) { this.updateChartData(this.lastOverview); }
   }
 
+  /** Bar length: the share of each cohort carrying the allele (default), or the raw sample count. The cohorts differ
+   *  roughly tenfold in size, so counts alone make the genomic bars look small whatever the allele. */
+  scale: 'share' | 'count' = 'share';
+
+  setScale(scale: 'share' | 'count'): void {
+    this.scale = scale;
+    if (this.lastOverview) { this.updateChartData(this.lastOverview); }
+  }
+
   /** Beyond this the chart is taller than its box, so the bottom axis scrolls away. */
   private static readonly SCROLLS_ABOVE = 22;
 
@@ -270,20 +279,26 @@ constructor(private refbookService: RefbookService, private drill: DashDrillServ
       const order = [...keep].reverse();
       const tickText = [...ticks].reverse();
 
+      const share = this.scale === 'share';
+      const axisTitle = share ? 'Share of samples carrying the allele (%)' : 'Samples carrying the allele';
       this.plotData = [
-        ...series.filter(entry => entry.show).map(entry => ({
-          type: 'bar', orientation: 'h',
-          name: entry.label,
-          y: tickText,
-          // null, not 0: a genuine zero must draw nothing, or an allele absent
-          x: order.map(i => (entry.data?.[i] ?? 0) || null),
-          customdata: order.map(i => names[i]),
-          marker: { color: entry.backgroundColor,
-                    line: { color: entry.borderColor, width: 1 } },
-          hovertemplate: '%{customdata}<br>' + entry.label +
-                         ': %{x} of ' + (this.denominators[entry.label] || 0) +
-                         ' samples<extra></extra>',
-        })),
+        ...series.filter(entry => entry.show).map(entry => {
+          const of = this.denominators[entry.label] || 0;
+          const count = (i: number) => entry.data?.[i] ?? 0;
+          return {
+            type: 'bar', orientation: 'h',
+            name: entry.label,
+            y: tickText,
+            // null, not 0: a genuine zero must draw nothing, or an allele absent
+            x: order.map(i => !count(i) ? null : share ? (of ? 100 * count(i) / of : null) : count(i)),
+            customdata: order.map(i => [names[i], count(i)]),
+            marker: { color: entry.backgroundColor,
+                      line: { color: entry.borderColor, width: 1 } },
+            hovertemplate: '%{customdata[0]}<br>' + entry.label + ': '
+                           + (share ? '%{x:.1f}% (%{customdata[1]} of ' + of + ' samples)'
+                                    : '%{x} of ' + of + ' samples') + '<extra></extra>',
+          };
+        }),
         // Plotly will not draw an overlaying axis that no trace is assigned to,
         ...(mirrored ? [{ type: 'scatter', mode: 'markers', xaxis: 'x2',
                           x: [null], y: [null], marker: { opacity: 0 },
@@ -296,14 +311,14 @@ constructor(private refbookService: RefbookService, private drill: DashDrillServ
         // the top band holds the legend, then the mirrored axis title, then its
         margin: { l: 200, r: 20, t: mirrored ? 95 : 40, b: 50 },
         xaxis: {
-          title: { text: 'Samples carrying the allele' }, rangemode: 'tozero',
+          title: { text: axisTitle }, rangemode: 'tozero',
           // vertical rules run across horizontal bars, not along them, and are
           showgrid: true, gridcolor: 'rgba(0,0,0,0.06)', zeroline: false,
           ticks: 'outside', automargin: true,
         },
         xaxis2: {
           matches: 'x', overlaying: 'x', side: 'top', visible: mirrored,
-          title: { text: 'Samples carrying the allele' }, showgrid: false, ticks: 'outside',
+          title: { text: axisTitle }, showgrid: false, ticks: 'outside',
         },
         yaxis: { title: { text: 'Allele' }, type: 'category', automargin: true,
                  ticks: 'outside', showgrid: false },
@@ -325,7 +340,8 @@ constructor(private refbookService: RefbookService, private drill: DashDrillServ
 
   onPlotClick(event: { points?: { customdata?: unknown }[] }): void {
     // customdata carries the full name, since the tick text is the shortened one
-    const allele = event?.points?.[0]?.customdata as string | undefined;
+    const data = event?.points?.[0]?.customdata;
+    const allele = (Array.isArray(data) ? data[0] : data) as string | undefined;
     if (allele) {
       this.drill.drill('allele', allele);
     }

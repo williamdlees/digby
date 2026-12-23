@@ -94,8 +94,17 @@
   </div>
   <div class="row">
     <div class="col-12">
-      @if (unobserved) {
+      @if (overviewData.alleles.length) {
         <div class="chart-toolbar">
+          <span class="sort-group" role="group" aria-label="Bar length">
+            <button type="button" [class.on]="scale === 'share'" (click)="setScale('share')"
+                    title="Share of each cohort carrying the allele, so genomic and AIRR-seq compare">
+              Share of samples
+            </button>
+            <button type="button" [class.on]="scale === 'count'" (click)="setScale('count')">
+              Samples
+            </button>
+          </span>
           <span class="sort-group" role="group" aria-label="Sort alleles">
             <button type="button" [class.on]="sortBy === 'count'" (click)="setSort('count')">
               Most carried
@@ -104,10 +113,12 @@
               Name
             </button>
           </span>
-          <span class="toolbar-note">
-            {{ unobserved }} of {{ overviewData.total }} carried by no sample ·
-            raise "seen in" on the left to drop them
-          </span>
+          @if (unobserved) {
+            <span class="toolbar-note">
+              {{ unobserved }} of {{ overviewData.total }} carried by no sample ·
+              raise "seen in" on the left to drop them
+            </span>
+          }
         </div>
       }
       <div class="chart-scroll">

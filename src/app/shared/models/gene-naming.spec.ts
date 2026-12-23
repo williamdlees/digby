@@ -1,4 +1,4 @@
-import { ascDisplayName, familyOf, nameDifferences, segmentLabel, segmentOf, segmentsIn, shortenAlleleName, shortenAlleleNames } from './gene-naming';
+import { ascDisplayName, familyOf, isCombinedCall, nameDifferences, segmentLabel, segmentOf, segmentsIn, shortenAlleleName, shortenAlleleNames } from './gene-naming';
 
 describe('gene naming', () => {
   it('groups genes into ordered segments and families', () => {
@@ -28,5 +28,14 @@ describe('gene naming', () => {
     expect(ascDisplayName('IGH', 'ighv1-2')).toBe('ighv1-2');
     expect(ascDisplayName(undefined, 'V1-2')).toBe('V1-2');
     expect(ascDisplayName('IGH', undefined)).toBe('');
+  });
+
+  it('tells combined calls from novel and genomic hash names', () => {
+    for (const name of ['IGHV1-69*01_12_13', 'IGHV1-69*06_14', 'TRBV20-1*04_06']) {
+      expect(isCombinedCall(name)).toBe(true);
+    }
+    for (const name of ['IGHV1-69*01', 'IGKV1-12*01_a235g', 'IGKV1-12*01_0756', 'IGHV1-69*01_c26t', 'IGKV1-39*Del', '']) {
+      expect(isCombinedCall(name)).toBe(false);
+    }
   });
 });

@@ -243,13 +243,18 @@
   <main class="qtl-canvas">
     <header class="canvas-head">
       <h2>Gene usage QTL@if (!atGallery) {<span class="panel-of">&nbsp;·
-        {{ openPanelLabel }}</span>}</h2>
+        {{ openPanelLabel }}
+      </span>}</h2>
       <p class="canvas-sub">
-        Where variation in the locus explains how much each gene is used.
         @if (selection.species && selection.locus) {
           {{ selection.species }} · {{ selection.locus }}@if (projectLabel) { · {{ projectLabel }}}
         }
       </p>
+      <p class="canvas-sub">
+
+        Where variation in the locus explains how much each gene is used. See <a href="https://doi.org/10.1038/s41467-023-40070-x" target="_blank">Rodriguez et al., 2023</a> for details of the approach.
+      </p>
+
     </header>
 
     @if (error) {

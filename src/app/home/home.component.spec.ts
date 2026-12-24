@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { RepseqService } from 'projects/digby-swagger-client';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -11,7 +12,9 @@ import { WordpressService } from './wordpress.service';
 describe('home page', () => {
   let config = new BehaviorSubject(new SysConfig(false, '', '', ''));
   const wordpress = { sysConfig: config, feedCategories: vi.fn(), fetchPosts: vi.fn(), fetchTopics: vi.fn() };
-  const repseq = { repseqGetSpeciesApi: vi.fn(), repseqGetDataSetApi: vi.fn() };
+  const repseq = {
+    repseqGetSpeciesApi: vi.fn(), repseqGetDataSetApi: vi.fn(), repseqGetVdjBasesStatsApi: vi.fn(),
+  };
   const search = { search: vi.fn() };
   let component: HomeComponent;
 
@@ -25,8 +28,12 @@ describe('home page', () => {
     wordpress.fetchTopics.mockReturnValue(of([{ id: 3, name: 'Research' }]));
     repseq.repseqGetSpeciesApi.mockReturnValue(of(['Human', 'Mouse']));
     repseq.repseqGetDataSetApi.mockReturnValue(of([{ dataset: 'IGH' }, { dataset: 'IGK' }]));
+    repseq.repseqGetVdjBasesStatsApi.mockReturnValue(of({
+      total_species: 2, annotated_repertoires: 15, annotated_genomic_loci: 8,
+    }));
     search.search.mockReturnValue(of([{ title: 'Result' }]));
     TestBed.configureTestingModule({ providers: [
+      provideRouter([]),
       GeneTableSelectorService, { provide: WordpressService, useValue: wordpress },
       { provide: AuthService, useValue: {} }, { provide: RepseqService, useValue: repseq },
       { provide: SiteSearchService, useValue: search },
@@ -63,6 +70,38 @@ describe('home page', () => {
     component.loadPosts();
     expect(component.errorPosts).toEqual({ status: 500 });
     expect(component.loadingPosts).toBe(false);
+  });
+
+  it('loads database statistics for the home page', () => {
+    component.ngOnInit();
+    expect(repseq.repseqGetVdjBasesStatsApi).toHaveBeenCalledOnce();
+    expect(component.stats()).toEqual({
+      total_species: 2, annotated_repertoires: 15, annotated_genomic_loci: 8,
+    });
+    expect(component.statsLoading()).toBe(false);
+  });
+
+  it('renders the statistics above the prompt and places the prompt directly above the question cards', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    const questions = fixture.nativeElement.querySelector('.questions');
+    const stats = questions.querySelector('.home-stats');
+    const heading = questions.querySelector('#questions-heading');
+    const grid = questions.querySelector('.q-grid');
+
+    expect(Array.from(stats.querySelectorAll('strong'), (value: HTMLElement) => value.textContent.trim()))
+      .toEqual(['2', '15', '8']);
+    expect(questions.firstElementChild).toBe(stats);
+    expect(heading.nextElementSibling).toBe(grid);
+  });
+
+  it('shows an error state when database statistics cannot be loaded', () => {
+    repseq.repseqGetVdjBasesStatsApi.mockReturnValueOnce(throwError(() => new Error('statistics unavailable')));
+    component.ngOnInit();
+    expect(component.stats()).toBeNull();
+    expect(component.statsLoading()).toBe(false);
+    expect(component.statsError()).toBe(true);
   });
 
   it('loads download choices once and searches using the selected species', () => {

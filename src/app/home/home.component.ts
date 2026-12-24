@@ -1,10 +1,10 @@
-import {Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, OnInit, ViewChild, ChangeDetectionStrategy, signal} from '@angular/core';
 import {Post, WordpressService} from "./wordpress.service";
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { SearchResult, SiteSearchService } from './site-search.service';
 import { GeneTableSelectorService } from '../gene-table-selector/gene-table-selector.service';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import {AuthService} from "../auth/auth.service";
 import {SysConfig} from "../auth/sysconfig.model";
 
@@ -13,6 +13,12 @@ import { NgbDropdown, NgbDropdownToggle, NgbDropdownMenu } from '@ng-bootstrap/n
 import { RepseqService } from 'projects/digby-swagger-client';
 import { QUESTIONS, ENTRY_CARDS, CITATION, CONTRIBUTE, SEARCH_EXAMPLES } from './home-content';
 
+interface VdjBasesStats {
+  total_species: number;
+  annotated_repertoires: number;
+  annotated_genomic_loci: number;
+}
+
 
 @Component({
     selector: 'app-home',
@@ -20,7 +26,7 @@ import { QUESTIONS, ENTRY_CARDS, CITATION, CONTRIBUTE, SEARCH_EXAMPLES } from '.
     styleUrls: ['./home.component.scss'],
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, DatePipe]
+    imports: [RouterLink, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, DatePipe, DecimalPipe]
 })
 export class HomeComponent implements OnInit {
   // news and documentation: one paged list over the WordPress feeds, filtered by topic and search
@@ -49,6 +55,9 @@ export class HomeComponent implements OnInit {
   dlDatasets: string[] = [];
   dlSpecies = '';
   dlDataset = '';
+  readonly stats = signal<VdjBasesStats | null>(null);
+  readonly statsLoading = signal(true);
+  readonly statsError = signal(false);
 
   constructor( private wordpressService: WordpressService,
                private authService: AuthService,
@@ -155,6 +164,17 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.repseqService.repseqGetVdjBasesStatsApi().subscribe({
+      next: (stats: VdjBasesStats) => {
+        this.stats.set(stats);
+        this.statsLoading.set(false);
+      },
+      error: () => {
+        this.statsError.set(true);
+        this.statsLoading.set(false);
+      },
+    });
+
     this.siteQuery$.pipe(
       debounceTime(300),
       distinctUntilChanged(),

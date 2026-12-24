@@ -95,6 +95,18 @@ a:not(.btn) { color: var(--vdj-teal-dark); }
   gap: 8px;
   h2 { font-size: .95rem; color: var(--vdj-body); }
 }
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: end;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+  text-align: right;
+  .stat { display: grid; gap: 3px; justify-items: end; }
+  strong { font-size: clamp(1.15rem, 2vw, 1.6rem); line-height: 1.1; }
+  span, .stats-message { color: var(--vdj-muted); font-size: .75rem; line-height: 1.25; }
+  .stats-message { grid-column: 1 / -1; margin: 0; }
+}
 .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .q {
   display: grid;

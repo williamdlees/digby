@@ -2,7 +2,7 @@
   <section class="wrap hero" aria-label="Introduction">
     <div>
       <h1>See how antibody and T-cell receptor genes differ between people</h1>
-      <p class="sub">Germline genotypes and haplotypes from AIRR-seq and genomic sequencing. Free under CC0.</p>
+      <p class="sub">Germline genotypes and haplotypes from AIRR-seq and genomic sequencing. Data is <a href="/licensing" target="_blank" rel="noopener">free to use</a> but please cite us in your work.</p>
       <div class="site-search" role="search" (keydown.escape)="clearSiteSearch()">
         <span class="material-icons" aria-hidden="true">search</span>
         <input type="search" [value]="siteQuery" (input)="searchSite($any($event.target).value)" autocomplete="off"
@@ -35,7 +35,7 @@
         }
       </div>
       <div ngbDropdown class="download" autoClose="outside" (openChange)="openDownloads($event)">
-        <button type="button" class="btn btn-primary" ngbDropdownToggle>Download curated data</button>
+        <button type="button" class="btn btn-primary" ngbDropdownToggle>Download annotated repertoires</button>
         <div ngbDropdownMenu class="download-menu" aria-label="Choose a dataset to download">
           <label for="dl-species">Species</label>
           <select id="dl-species" class="form-select form-select-sm" (change)="selectDownloadSpecies($any($event.target).value)">
@@ -54,6 +54,26 @@
       </div>
     </div>
     <div class="questions" aria-labelledby="questions-heading">
+      <section class="home-stats" aria-label="VDJbase data statistics" aria-live="polite">
+        @if (stats(); as summary) {
+          <div class="stat">
+            <strong>{{summary.total_species | number}}</strong>
+            <span>Species</span>
+          </div>
+          <div class="stat">
+            <strong>{{summary.annotated_repertoires | number}}</strong>
+            <span>Annotated repertoires</span>
+          </div>
+          <div class="stat">
+            <strong>{{summary.annotated_genomic_loci | number}}</strong>
+            <span>Annotated genomic loci</span>
+          </div>
+        } @else if (statsError()) {
+          <p class="stats-message" role="status">Statistics could not be loaded.</p>
+        } @else if (statsLoading()) {
+          <p class="stats-message" role="status">Loading statistics...</p>
+        }
+      </section>
       <h2 id="questions-heading">Start with a question</h2>
       <div class="q-grid">
         @for (q of questions; track q.label) {
@@ -155,7 +175,7 @@
 </div>
 
 <footer class="wrap">
-  VDJbase is developed and maintained by the <a href="https://medicine.yale.edu/profile/gur-yaari/">Yaari Lab</a> at Yale University
+  VDJbase is developed and maintained by Ayelet Peres and the <a href="https://medicine.yale.edu/profile/gur-yaari/">Yaari Lab</a> at Yale University
   in collaboration with William Lees. Contact <a href="mailto:gur.yaari@yale.edu">Gur Yaari</a> or
   <a href="mailto:william@lees.org.uk">William Lees</a>. <a routerLink="/licensing">Licensing</a>.
 </footer>

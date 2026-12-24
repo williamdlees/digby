@@ -11,7 +11,7 @@ import { ReportRunService } from './report-run.service';
 
 describe('report runner', () => {
   const modal = { open: vi.fn() };
-  const api = { getReportsRunApi: vi.fn(), getReportsStatus: vi.fn() };
+  const api = { reportsGetReportsRunApi: vi.fn(), reportsGetReportsStatus: vi.fn() };
   const http = { get: vi.fn() };
   const filters = new BehaviorSubject({ combined: { mode: 'both' }, gen: { mode: 'gen' }, rep: { mode: 'rep' } });
   let service: ReportRunService;
@@ -110,8 +110,8 @@ describe('report runner', () => {
     const popup = frame.contentWindow;
     const open = vi.spyOn(window, 'open').mockReturnValue(popup);
     try {
-      api.getReportsRunApi.mockReturnValue(of({ id: 'job-1' }));
-      api.getReportsStatus
+      api.reportsGetReportsRunApi.mockReturnValue(of({ id: 'job-1' }));
+      api.reportsGetReportsStatus
         .mockReturnValueOnce(of({ status: 'PENDING', info: { stage: 'Preparing' } }))
         .mockReturnValueOnce(of({ status: 'PENDING', info: { stage: 'Preparing' } }))
         .mockReturnValueOnce(of({ status: 'SUCCESS', results: { status: 'ok', url: `${popup.location.href}#report` } }));
@@ -138,8 +138,8 @@ describe('report runner', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(popup);
     const close = vi.spyOn(popup, 'close').mockImplementation(() => {});
     try {
-      api.getReportsRunApi.mockReturnValue(of({ id: 'job-1' }));
-      api.getReportsStatus.mockReturnValue(of({ status: 'FAILURE', description: 'No data' }));
+      api.reportsGetReportsRunApi.mockReturnValue(of({ id: 'job-1' }));
+      api.reportsGetReportsStatus.mockReturnValue(of({ status: 'FAILURE', description: 'No data' }));
       const dialog = { componentInstance: {}, result: Promise.resolve() };
       modal.open.mockReturnValue(dialog);
       service.runReport({ name: 'sample', params: [] }, 'html', 'Human', [], [], [], [], null);

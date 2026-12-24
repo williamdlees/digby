@@ -6,8 +6,8 @@ import { GeneTableSelectorComponent } from './gene-table-selector.component';
 import { GeneTableSelectorService } from './gene-table-selector.service';
 
 describe('gene table selector', () => {
-  const genomic = { getSpeciesApi: vi.fn(), getDataSetApi: vi.fn(), getAssemblyApi: vi.fn() };
-  const repseq = { getDataSetApi: vi.fn() };
+  const genomic = { genomicGetSpeciesApi: vi.fn(), genomicGetDataSetApi: vi.fn(), genomicGetAssemblyApi: vi.fn() };
+  const repseq = { repseqGetDataSetApi: vi.fn() };
   let selections: GeneTableSelectorService;
 
   function create(params: object) {
@@ -49,15 +49,15 @@ describe('gene table selector', () => {
   });
 
   it('loads datasets, waits for a route-requested locus, and publishes changed selections', () => {
-    genomic.getSpeciesApi.mockReturnValue(of(['Human', 'Mouse']));
-    genomic.getDataSetApi.mockReturnValue(of([{ dataset: 'IGH', description: 'Genomic' }]));
-    genomic.getAssemblyApi.mockReturnValue(of([{ assembly: 'assembly1' }]));
-    repseq.getDataSetApi.mockReturnValue(of([{ dataset: 'IGK', description: 'Repertoire' }]));
+    genomic.genomicGetSpeciesApi.mockReturnValue(of(['Human', 'Mouse']));
+    genomic.genomicGetDataSetApi.mockReturnValue(of([{ dataset: 'IGH', description: 'Genomic' }]));
+    genomic.genomicGetAssemblyApi.mockReturnValue(of([{ assembly: 'assembly1' }]));
+    repseq.repseqGetDataSetApi.mockReturnValue(of([{ dataset: 'IGK', description: 'Repertoire' }]));
     const component = create({ species: 'Human', dataset: 'IGK' });
     component.updateSpecies(selections.selection.value);
-    expect(genomic.getDataSetApi).toHaveBeenCalledWith('Human');
-    expect(repseq.getDataSetApi).toHaveBeenCalledWith('Human');
-    expect(genomic.getAssemblyApi).toHaveBeenCalledWith('Human', 'IGH');
+    expect(genomic.genomicGetDataSetApi).toHaveBeenCalledWith('Human');
+    expect(repseq.repseqGetDataSetApi).toHaveBeenCalledWith('Human');
+    expect(genomic.genomicGetAssemblyApi).toHaveBeenCalledWith('Human', 'IGH');
     expect(component.commonDatasets.map(value => value.text)).toEqual(['IGH', 'IGK']);
     expect(selections.selection.value).toMatchObject({
       species: 'Human', datasets: ['IGH'], assemblies: ['assembly1'], repSeqs: ['IGK'], commonDatasets: ['IGK'],
@@ -68,13 +68,13 @@ describe('gene table selector', () => {
   });
 
   it('exposes an API error without requesting datasets', () => {
-    genomic.getSpeciesApi.mockReturnValue(throwError(() => ({ status: 400, message: 'invalid' })));
+    genomic.genomicGetSpeciesApi.mockReturnValue(throwError(() => ({ status: 400, message: 'invalid' })));
     const component = create({});
     component.ngOnInit();
     component.updateSpecies(selections.selection.value);
     expect(component.error).toEqual({ status: 400, message: 'invalid' });
     expect(component.isFetching).toBe(false);
-    expect(genomic.getDataSetApi).not.toHaveBeenCalled();
+    expect(genomic.genomicGetDataSetApi).not.toHaveBeenCalled();
   });
 
   it('synchronizes later shared selections and stops listening after destruction', () => {
@@ -123,11 +123,11 @@ describe('gene table selector', () => {
 
   it('holds a species change until both genomic and repertoire choices have loaded', () => {
     const repertoireResponse = new Subject<{ dataset: string, description: string }[]>();
-    genomic.getDataSetApi.mockReturnValue(of([{ dataset: 'MouseGene', description: 'mouse genomic' }]));
-    genomic.getAssemblyApi.mockReturnValue(of([{
+    genomic.genomicGetDataSetApi.mockReturnValue(of([{ dataset: 'MouseGene', description: 'mouse genomic' }]));
+    genomic.genomicGetAssemblyApi.mockReturnValue(of([{
       assembly: 'mouse assembly', ref_seq: 'MouseGene', dataset: 'mouse assembly',
     }]));
-    repseq.getDataSetApi.mockReturnValue(repertoireResponse);
+    repseq.repseqGetDataSetApi.mockReturnValue(repertoireResponse);
     const component = create({});
     component.selectedSpecies = { id: 2, name: 'Mouse' };
 
@@ -135,8 +135,8 @@ describe('gene table selector', () => {
 
     expect(selections.selection.value.species).toBe('Human');
     expect(component.notifiedUpdates.species).toBe(true);
-    expect(genomic.getDataSetApi).toHaveBeenCalledWith('Mouse');
-    expect(repseq.getDataSetApi).toHaveBeenCalledWith('Mouse');
+    expect(genomic.genomicGetDataSetApi).toHaveBeenCalledWith('Mouse');
+    expect(repseq.repseqGetDataSetApi).toHaveBeenCalledWith('Mouse');
 
     repertoireResponse.next([{ dataset: 'MouseAIRR', description: 'mouse repertoire' }]);
     repertoireResponse.complete();
@@ -164,15 +164,15 @@ describe('gene table selector', () => {
     });
 
     component.refSeqChange();
-    expect(genomic.getAssemblyApi).not.toHaveBeenCalled();
+    expect(genomic.genomicGetAssemblyApi).not.toHaveBeenCalled();
 
-    genomic.getAssemblyApi.mockReturnValue(of([{
+    genomic.genomicGetAssemblyApi.mockReturnValue(of([{
       assembly: 'assembly2', ref_seq: 'IGK', dataset: 'assembly2',
     }]));
     component.singleSelectedGen = component.datasets[1];
     component.refSeqChange();
 
-    expect(genomic.getAssemblyApi).toHaveBeenCalledWith('Human', 'IGK');
+    expect(genomic.genomicGetAssemblyApi).toHaveBeenCalledWith('Human', 'IGK');
     expect(selections.selection.value).toMatchObject({
       datasets: ['IGK'],
       assemblies: ['assembly2'],
@@ -184,20 +184,20 @@ describe('gene table selector', () => {
     const component = create({});
     component.selectedSpecies = { id: 1, name: 'Human' };
 
-    genomic.getDataSetApi.mockReturnValue(throwError(() => ({ status: 404, message: 'datasets unavailable' })));
+    genomic.genomicGetDataSetApi.mockReturnValue(throwError(() => ({ status: 404, message: 'datasets unavailable' })));
     component.isFetching = true;
     component.updateGen([]);
     expect(component.error).toMatchObject({ status: 404, message: 'datasets unavailable' });
     expect(component.isFetching).toBe(false);
 
-    genomic.getAssemblyApi.mockReturnValue(throwError(() => ({ status: 404, message: 'assemblies unavailable' })));
+    genomic.genomicGetAssemblyApi.mockReturnValue(throwError(() => ({ status: 404, message: 'assemblies unavailable' })));
     component.selectedGen = [{ id: 1, text: 'IGH' }];
     component.isFetching = true;
     component.updateAssemblies([]);
     expect(component.error).toMatchObject({ status: 404, message: 'assemblies unavailable' });
     expect(component.isFetching).toBe(false);
 
-    repseq.getDataSetApi.mockReturnValue(throwError(() => ({ status: 404, message: 'repertoire unavailable' })));
+    repseq.repseqGetDataSetApi.mockReturnValue(throwError(() => ({ status: 404, message: 'repertoire unavailable' })));
     component.isFetching = true;
     component.updateRep([]);
     expect(component.error).toMatchObject({ status: 404, message: 'repertoire unavailable' });
@@ -211,7 +211,7 @@ describe('gene table selector', () => {
     component.selectedGen = [component.datasets[0]];
     component.assemblies = [{ id: 1, text: 'old assembly' }];
     component.selectedAssembly = [component.assemblies[0]];
-    genomic.getDataSetApi.mockReturnValue(of([]));
+    genomic.genomicGetDataSetApi.mockReturnValue(of([]));
 
     component.updateGen([]);
 
@@ -219,16 +219,16 @@ describe('gene table selector', () => {
     expect(component.selectedGen).toEqual([]);
     expect(component.assemblies).toEqual([]);
     expect(component.selectedAssembly).toEqual([]);
-    expect(genomic.getAssemblyApi).not.toHaveBeenCalled();
+    expect(genomic.genomicGetAssemblyApi).not.toHaveBeenCalled();
   });
 
   it('falls back to an available locus after all lists load when a requested locus is missing', () => {
-    genomic.getSpeciesApi.mockReturnValue(of(['Human']));
-    genomic.getDataSetApi.mockReturnValue(of([{ dataset: 'IGH', description: 'Genomic' }]));
-    genomic.getAssemblyApi.mockReturnValue(of([{
+    genomic.genomicGetSpeciesApi.mockReturnValue(of(['Human']));
+    genomic.genomicGetDataSetApi.mockReturnValue(of([{ dataset: 'IGH', description: 'Genomic' }]));
+    genomic.genomicGetAssemblyApi.mockReturnValue(of([{
       assembly: 'assembly1', ref_seq: 'IGH', dataset: 'assembly1',
     }]));
-    repseq.getDataSetApi.mockReturnValue(of([{ dataset: 'IGK', description: 'Repertoire' }]));
+    repseq.repseqGetDataSetApi.mockReturnValue(of([{ dataset: 'IGK', description: 'Repertoire' }]));
     const component = create({ species: 'Human', dataset: 'missing-locus' });
 
     component.updateSpecies(selections.selection.value);

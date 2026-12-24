@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -63,17 +63,17 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllSamplesInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAllSamplesInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAllSamplesInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAllSamplesInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetAllSamplesInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public genomicGetAllSamplesInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public genomicGetAllSamplesInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public genomicGetAllSamplesInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAllSamplesInfoApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetAllSamplesInfoApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getAllSamplesInfoApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling genomicGetAllSamplesInfoApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -92,7 +92,7 @@ export class GenomicService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/genomic/all_samples_info/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataset))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/genomic/all_samples_info/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataset))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -109,13 +109,13 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllSubjectsGenotypeApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAllSubjectsGenotypeApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAllSubjectsGenotypeApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAllSubjectsGenotypeApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetAllSubjectsGenotypeApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public genomicGetAllSubjectsGenotypeApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public genomicGetAllSubjectsGenotypeApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public genomicGetAllSubjectsGenotypeApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAllSubjectsGenotypeApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetAllSubjectsGenotypeApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -134,7 +134,7 @@ export class GenomicService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/genomic/all_subjects_genotype/${encodeURIComponent(String(species))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/genomic/all_subjects_genotype/${encodeURIComponent(String(species))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -152,17 +152,17 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAssemblyApi(species: string, dataSets: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAssemblyApi(species: string, dataSets: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAssemblyApi(species: string, dataSets: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAssemblyApi(species: string, dataSets: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetAssemblyApi(species: string, dataSets: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public genomicGetAssemblyApi(species: string, dataSets: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public genomicGetAssemblyApi(species: string, dataSets: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public genomicGetAssemblyApi(species: string, dataSets: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAssemblyApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetAssemblyApi.');
         }
 
         if (dataSets === null || dataSets === undefined) {
-            throw new Error('Required parameter dataSets was null or undefined when calling getAssemblyApi.');
+            throw new Error('Required parameter dataSets was null or undefined when calling genomicGetAssemblyApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -181,7 +181,7 @@ export class GenomicService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/genomic/assemblies/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataSets))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/genomic/assemblies/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataSets))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -198,13 +198,13 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getDataSetApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getDataSetApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getDataSetApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getDataSetApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetDataSetApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public genomicGetDataSetApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public genomicGetDataSetApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public genomicGetDataSetApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getDataSetApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetDataSetApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -223,7 +223,7 @@ export class GenomicService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/genomic/data_sets/${encodeURIComponent(String(species))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/genomic/data_sets/${encodeURIComponent(String(species))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -241,17 +241,17 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getDataSetInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getDataSetInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getDataSetInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getDataSetInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetDataSetInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public genomicGetDataSetInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public genomicGetDataSetInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public genomicGetDataSetInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getDataSetInfoApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetDataSetInfoApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getDataSetInfoApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling genomicGetDataSetInfoApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -290,25 +290,25 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public genomicGetFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public genomicGetFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public genomicGetFeaturePosApi(species: string, dataset: string, refSeqName: string, featureString: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getFeaturePosApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetFeaturePosApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getFeaturePosApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling genomicGetFeaturePosApi.');
         }
 
         if (refSeqName === null || refSeqName === undefined) {
-            throw new Error('Required parameter refSeqName was null or undefined when calling getFeaturePosApi.');
+            throw new Error('Required parameter refSeqName was null or undefined when calling genomicGetFeaturePosApi.');
         }
 
         if (featureString === null || featureString === undefined) {
-            throw new Error('Required parameter featureString was null or undefined when calling getFeaturePosApi.');
+            throw new Error('Required parameter featureString was null or undefined when calling genomicGetFeaturePosApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -327,7 +327,7 @@ export class GenomicService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/genomic/feature_pos/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataset))}/${encodeURIComponent(String(refSeqName))}/${encodeURIComponent(String(featureString))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/genomic/feature_pos/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataset))}/${encodeURIComponent(String(refSeqName))}/${encodeURIComponent(String(featureString))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -345,17 +345,17 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getGenotypeApi(species: string, patientName: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getGenotypeApi(species: string, patientName: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getGenotypeApi(species: string, patientName: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getGenotypeApi(species: string, patientName: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetGenotypeApi(species: string, patientName: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public genomicGetGenotypeApi(species: string, patientName: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public genomicGetGenotypeApi(species: string, patientName: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public genomicGetGenotypeApi(species: string, patientName: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getGenotypeApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetGenotypeApi.');
         }
 
         if (patientName === null || patientName === undefined) {
-            throw new Error('Required parameter patientName was null or undefined when calling getGenotypeApi.');
+            throw new Error('Required parameter patientName was null or undefined when calling genomicGetGenotypeApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -397,17 +397,17 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public genomicGetSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public genomicGetSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public genomicGetSequencesApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSequencesApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetSequencesApi.');
         }
 
         if (genomicDatasets === null || genomicDatasets === undefined) {
-            throw new Error('Required parameter genomicDatasets was null or undefined when calling getSequencesApi.');
+            throw new Error('Required parameter genomicDatasets was null or undefined when calling genomicGetSequencesApi.');
         }
 
 
@@ -465,10 +465,10 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public genomicGetSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public genomicGetSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public genomicGetSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 
@@ -486,7 +486,7 @@ export class GenomicService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/genomic/species`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/genomic/species`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -505,21 +505,21 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSubjectInfoApi(species: string, dataset: string, sampleId: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSubjectInfoApi(species: string, dataset: string, sampleId: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSubjectInfoApi(species: string, dataset: string, sampleId: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSubjectInfoApi(species: string, dataset: string, sampleId: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetSubjectInfoApi(species: string, dataset: string, sampleId: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public genomicGetSubjectInfoApi(species: string, dataset: string, sampleId: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public genomicGetSubjectInfoApi(species: string, dataset: string, sampleId: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public genomicGetSubjectInfoApi(species: string, dataset: string, sampleId: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSubjectInfoApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetSubjectInfoApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getSubjectInfoApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling genomicGetSubjectInfoApi.');
         }
 
         if (sampleId === null || sampleId === undefined) {
-            throw new Error('Required parameter sampleId was null or undefined when calling getSubjectInfoApi.');
+            throw new Error('Required parameter sampleId was null or undefined when calling genomicGetSubjectInfoApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -561,17 +561,17 @@ export class GenomicService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public genomicGetSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public genomicGetSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public genomicGetSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public genomicGetSubjectsApi(species: string, genomicDatasets: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSubjectsApi.');
+            throw new Error('Required parameter species was null or undefined when calling genomicGetSubjectsApi.');
         }
 
         if (genomicDatasets === null || genomicDatasets === undefined) {
-            throw new Error('Required parameter genomicDatasets was null or undefined when calling getSubjectsApi.');
+            throw new Error('Required parameter genomicDatasets was null or undefined when calling genomicGetSubjectsApi.');
         }
 
 

@@ -21,7 +21,7 @@ describe('refbook API client', () => {
   afterEach(() => http.verify());
 
   it('encodes alignment selection and requested filters', () => {
-    service.getAscAlignment('Rhesus Macaque', 'IGH', 'V1/2', 10, 'genomic', 'A,B').subscribe();
+    service.refbookGetAscAlignment('Rhesus Macaque', 'IGH', 'V1/2', 10, 'A,B', 'genomic').subscribe();
     const request = http.expectOne(req => req.url === 'https://example.test/api/refbook/asc_alignment/Rhesus%20Macaque/IGH/V1%2F2');
     expect(request.request.params.get('wrap')).toBe('10');
     expect(request.request.params.get('sources')).toBe('genomic');
@@ -31,12 +31,12 @@ describe('refbook API client', () => {
   });
 
   it('sends source, project and sample filters to overview and zygosity', () => {
-    service.getAscsOverview('Human', 'IGH', 'V1', 'genomic', 'A', 'P', 'S').subscribe();
+    service.refbookGetAscsOverview('Human', 'IGH', 'V1', 'A', 'S', 'P', 'genomic').subscribe();
     let request = http.expectOne(req => req.url.endsWith('/refbook/ascs_overview/Human/IGH/V1'));
-    expect(request.request.params.keys()).toEqual(['sources', 'alleles', 'projects', 'samples']);
+    expect(request.request.params.keys()).toEqual(['alleles', 'samples', 'projects', 'sources']);
     expect(request.request.params.get('samples')).toBe('S');
     request.flush({});
-    service.getAscZygosity('Human', 'IGH', 'V1', 'P', 'S', 'A', 'airrseq').subscribe();
+    service.refbookGetAscZygosity('Human', 'IGH', 'V1', 'A', 'S', 'P', 'airrseq').subscribe();
     request = http.expectOne(req => req.url.endsWith('/refbook/asc_zygousity/Human/IGH/V1'));
     expect(request.request.params.get('sources')).toBe('airrseq');
     expect(request.request.params.get('projects')).toBe('P');
@@ -46,12 +46,12 @@ describe('refbook API client', () => {
   });
 
   it('requests species, genes, sequences, usage, projects and samples from their endpoints', () => {
-    service.getSpeciesApi().subscribe();
-    service.getAscsInLocusApi('Human', 'IGH').subscribe();
-    service.getAscSeqs('Human', 'IGH', 'V1').subscribe();
-    service.getAscUsage('Human', 'IGH', 'V1', 'P', 'S', 'A').subscribe();
-    service.getProjects('Human', 'IGH', 'genomic').subscribe();
-    service.getSamples('Human', 'IGH', 'P', 'genomic').subscribe();
+    service.refbookGetSpeciesApi().subscribe();
+    service.refbookGetAscsInLocusApi('Human', 'IGH').subscribe();
+    service.refbookGetAscSeqs('Human', 'IGH', 'V1').subscribe();
+    service.refbookGetAscUsage('Human', 'IGH', 'V1', 'A', 'S', 'P').subscribe();
+    service.refbookGetProjectsApi('Human', 'IGH', 'genomic').subscribe();
+    service.refbookGetSamplesApi('Human', 'IGH', 'P', 'genomic').subscribe();
     for (const path of ['species_and_loci', 'ascs_in_locus/Human/IGH', 'asc_seqs/Human/IGH/V1',
       'asc_usage/Human/IGH/V1', 'projects/Human/IGH', 'samples/Human/IGH']) {
       const request = http.expectOne(req => req.url.endsWith(`/refbook/${path}`));
@@ -70,20 +70,20 @@ describe('refbook API client', () => {
   });
 
   it('rejects missing required alignment, usage and sequence identifiers', () => {
-    expect(() => service.getAscAlignment(null, 'IGH', 'V1')).toThrow('Required parameter species');
-    expect(() => service.getAscUsage('Human', null, 'V1')).toThrow('Required parameter locus');
-    expect(() => service.getAscSeqs('Human', 'IGH', null)).toThrow('Required parameter asc');
-    expect(() => service.getAscsOverview('Human', null, 'V1')).toThrow('Required parameter chain');
+    expect(() => service.refbookGetAscAlignment(null, 'IGH', 'V1')).toThrow('Required parameter species');
+    expect(() => service.refbookGetAscUsage('Human', null, 'V1')).toThrow('Required parameter locus');
+    expect(() => service.refbookGetAscSeqs('Human', 'IGH', null)).toThrow('Required parameter asc');
+    expect(() => service.refbookGetAscsOverview('Human', null, 'V1')).toThrow('Required parameter locus');
   });
 
   it('rejects each missing required identifier before making a request', () => {
     const endpoints = [
-      { name: 'getAscAlignment', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.getAscAlignment(a, b, c) },
-      { name: 'getAscSeqs', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.getAscSeqs(a, b, c) },
-      { name: 'getAscUsage', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.getAscUsage(a, b, c) },
-      { name: 'getAscZygosity', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.getAscZygosity(a, b, c) },
-      { name: 'getAscsOverview', fields: ['species', 'chain', 'asc'], call: (a: string, b: string, c: string) => service.getAscsOverview(a, b, c) },
-      { name: 'getAscsInLocusApi', fields: ['species', 'locus'], call: (a: string, b: string) => service.getAscsInLocusApi(a, b) },
+      { name: 'refbookGetAscAlignment', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.refbookGetAscAlignment(a, b, c) },
+      { name: 'refbookGetAscSeqs', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.refbookGetAscSeqs(a, b, c) },
+      { name: 'refbookGetAscUsage', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.refbookGetAscUsage(a, b, c) },
+      { name: 'refbookGetAscZygosity', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.refbookGetAscZygosity(a, b, c) },
+      { name: 'refbookGetAscsOverview', fields: ['species', 'locus', 'asc'], call: (a: string, b: string, c: string) => service.refbookGetAscsOverview(a, b, c) },
+      { name: 'refbookGetAscsInLocusApi', fields: ['species', 'locus'], call: (a: string, b: string) => service.refbookGetAscsInLocusApi(a, b) },
     ];
 
     for (const endpoint of endpoints) {
@@ -100,12 +100,12 @@ describe('refbook API client', () => {
   });
 
   it.each([null, undefined])('omits optional filters when they are %s', missing => {
-    service.getProjects('Human', 'IGH', missing).subscribe();
-    service.getSamples('Human', 'IGH', missing, missing).subscribe();
-    service.getAscAlignment('Human', 'IGH', 'V1', missing, missing, missing).subscribe();
-    service.getAscUsage('Human', 'IGH', 'V1', missing, missing, missing).subscribe();
-    service.getAscZygosity('Human', 'IGH', 'V1', missing, missing, missing, missing).subscribe();
-    service.getAscsOverview('Human', 'IGH', 'V1', missing, missing, missing, missing).subscribe();
+    service.refbookGetProjectsApi('Human', 'IGH', missing).subscribe();
+    service.refbookGetSamplesApi('Human', 'IGH', missing, missing).subscribe();
+    service.refbookGetAscAlignment('Human', 'IGH', 'V1', missing, missing, missing).subscribe();
+    service.refbookGetAscUsage('Human', 'IGH', 'V1', missing, missing, missing).subscribe();
+    service.refbookGetAscZygosity('Human', 'IGH', 'V1', missing, missing, missing, missing).subscribe();
+    service.refbookGetAscsOverview('Human', 'IGH', 'V1', missing, missing, missing, missing).subscribe();
 
     for (const path of ['projects/Human/IGH', 'samples/Human/IGH', 'asc_alignment/Human/IGH/V1',
       'asc_usage/Human/IGH/V1', 'asc_zygousity/Human/IGH/V1', 'ascs_overview/Human/IGH/V1']) {
@@ -116,20 +116,20 @@ describe('refbook API client', () => {
   });
 
   it('preserves zero, empty and encoded filter values independently', () => {
-    service.getAscAlignment('Human', 'IGH', 'V1', 0, '', 'A+B').subscribe();
+    service.refbookGetAscAlignment('Human', 'IGH', 'V1', 0, 'A+B', '').subscribe();
     let request = http.expectOne(req => req.url.endsWith('/refbook/asc_alignment/Human/IGH/V1'));
     expect(request.request.params.get('wrap')).toBe('0');
     expect(request.request.params.get('sources')).toBe('');
     expect(request.request.urlWithParams).toContain('alleles=A%2BB');
     request.flush({});
 
-    service.getSamples('Human', 'IGH', undefined, 'airrseq').subscribe();
+    service.refbookGetSamplesApi('Human', 'IGH', undefined, 'airrseq').subscribe();
     request = http.expectOne(req => req.url.endsWith('/refbook/samples/Human/IGH'));
     expect(request.request.params.keys()).toEqual(['sources']);
     expect(request.request.params.get('sources')).toBe('airrseq');
     request.flush({});
 
-    service.getAscsOverview('Human', 'IGH', 'V1', undefined, 'A', undefined, 'S').subscribe();
+    service.refbookGetAscsOverview('Human', 'IGH', 'V1', 'A', 'S', undefined, undefined).subscribe();
     request = http.expectOne(req => req.url.endsWith('/refbook/ascs_overview/Human/IGH/V1'));
     expect(request.request.params.keys()).toEqual(['alleles', 'samples']);
     expect(request.request.params.get('alleles')).toBe('A');
@@ -138,13 +138,13 @@ describe('refbook API client', () => {
   });
 
   it('encodes project and sample selection without losing reserved characters', () => {
-    service.getProjects('Homo sapiens', 'IG/H', 'genomic+airrseq').subscribe();
+    service.refbookGetProjectsApi('Homo sapiens', 'IG/H', 'genomic+airrseq').subscribe();
     let request = http.expectOne(req =>
       req.url === 'https://example.test/api/refbook/projects/Homo%20sapiens/IG%2FH');
     expect(request.request.urlWithParams).toContain('sources=genomic%2Bairrseq');
     request.flush([]);
 
-    service.getSamples('Homo sapiens', 'IG/H', 'study+control&replicate', 'airrseq').subscribe();
+    service.refbookGetSamplesApi('Homo sapiens', 'IG/H', 'study+control&replicate', 'airrseq').subscribe();
     request = http.expectOne(req =>
       req.url === 'https://example.test/api/refbook/samples/Homo%20sapiens/IG%2FH');
     const query = new URLSearchParams(request.request.urlWithParams.split('?')[1]);
@@ -155,13 +155,13 @@ describe('refbook API client', () => {
   });
 
   it('sends independent filters for usage and zygosity', () => {
-    service.getAscUsage('Human', 'IGH', 'V1', undefined, 'sample-1', undefined).subscribe();
+    service.refbookGetAscUsage('Human', 'IGH', 'V1', undefined, 'sample-1', undefined).subscribe();
     let request = http.expectOne(req => req.url.endsWith('/refbook/asc_usage/Human/IGH/V1'));
     expect(request.request.params.keys()).toEqual(['samples']);
     expect(request.request.params.get('samples')).toBe('sample-1');
     request.flush({});
 
-    service.getAscZygosity('Human', 'IGH', 'V1', null, undefined, 'V1*01', 'genomic').subscribe();
+    service.refbookGetAscZygosity('Human', 'IGH', 'V1', 'V1*01', undefined, null, 'genomic').subscribe();
     request = http.expectOne(req => req.url.endsWith('/refbook/asc_zygousity/Human/IGH/V1'));
     expect(request.request.params.keys()).toEqual(['alleles', 'sources']);
     expect(request.request.params.get('alleles')).toBe('V1*01');
@@ -173,7 +173,7 @@ describe('refbook API client', () => {
     service.configuration.withCredentials = true;
     service.defaultHeaders = new HttpHeaders({ 'X-Client': 'refbook', Accept: 'text/plain' });
     let response: HttpResponse<unknown>;
-    service.getAscAlignment('Human', 'IGH', 'V1', undefined, undefined, undefined, 'response', true)
+    service.refbookGetAscAlignment('Human', 'IGH', 'V1', undefined, undefined, undefined, 'response', true)
       .subscribe(value => response = value);
     const request = http.expectOne(req => req.url.endsWith('/refbook/asc_alignment/Human/IGH/V1'));
     expect(request.request.headers.get('X-Client')).toBe('refbook');
@@ -189,15 +189,15 @@ describe('refbook API client', () => {
   it('retains default headers when configuration cannot select an Accept type', () => {
     vi.spyOn(service.configuration, 'selectHeaderAccept').mockReturnValue(undefined);
     service.defaultHeaders = new HttpHeaders({ 'X-Client': 'refbook' });
-    service.getProjects('Human', 'IGH').subscribe();
-    service.getSamples('Human', 'IGH').subscribe();
-    service.getAscAlignment('Human', 'IGH', 'V1').subscribe();
-    service.getAscSeqs('Human', 'IGH', 'V1').subscribe();
-    service.getAscUsage('Human', 'IGH', 'V1').subscribe();
-    service.getAscZygosity('Human', 'IGH', 'V1').subscribe();
-    service.getAscsInLocusApi('Human', 'IGH').subscribe();
-    service.getAscsOverview('Human', 'IGH', 'V1').subscribe();
-    service.getSpeciesApi().subscribe();
+    service.refbookGetProjectsApi('Human', 'IGH').subscribe();
+    service.refbookGetSamplesApi('Human', 'IGH').subscribe();
+    service.refbookGetAscAlignment('Human', 'IGH', 'V1').subscribe();
+    service.refbookGetAscSeqs('Human', 'IGH', 'V1').subscribe();
+    service.refbookGetAscUsage('Human', 'IGH', 'V1').subscribe();
+    service.refbookGetAscZygosity('Human', 'IGH', 'V1').subscribe();
+    service.refbookGetAscsInLocusApi('Human', 'IGH').subscribe();
+    service.refbookGetAscsOverview('Human', 'IGH', 'V1').subscribe();
+    service.refbookGetSpeciesApi().subscribe();
     const requests = http.match(() => true);
     expect(requests).toHaveLength(9);
     for (const request of requests) {
@@ -210,7 +210,7 @@ describe('refbook API client', () => {
   it('uses the configuration base path when no injected path is provided', () => {
     const configured = new RefbookService(TestBed.inject(HttpClient), null,
       new Configuration({ basePath: 'https://other.test/api', withCredentials: true }));
-    configured.getSpeciesApi().subscribe();
+    configured.refbookGetSpeciesApi().subscribe();
     const request = http.expectOne('https://other.test/api/refbook/species_and_loci');
     expect(request.request.withCredentials).toBe(true);
     request.flush({});
@@ -218,7 +218,7 @@ describe('refbook API client', () => {
 
   it('propagates server errors from a filtered request', () => {
     let error: HttpErrorResponse;
-    service.getAscUsage('Human', 'IGH', 'V1', 'project-1')
+    service.refbookGetAscUsage('Human', 'IGH', 'V1', undefined, undefined, 'project-1')
       .subscribe({ error: (value: HttpErrorResponse) => error = value });
     const request = http.expectOne(req => req.url.endsWith('/refbook/asc_usage/Human/IGH/V1'));
     expect(request.request.params.get('projects')).toBe('project-1');
@@ -229,7 +229,7 @@ describe('refbook API client', () => {
 
   it('propagates network failures while loading samples', () => {
     let error: HttpErrorResponse;
-    service.getSamples('Human', 'IGH', 'project-1')
+    service.refbookGetSamplesApi('Human', 'IGH', 'project-1')
       .subscribe({ error: (value: HttpErrorResponse) => error = value });
     const request = http.expectOne(req => req.url.endsWith('/refbook/samples/Human/IGH'));
     expect(request.request.params.get('projects')).toBe('project-1');

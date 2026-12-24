@@ -6,7 +6,7 @@ import { DashDrillService } from '../dash-drill.service';
 import { DashRefbookNamesComponent } from './dash-refbook-names.component';
 
 describe('reference allele names', () => {
-  const api = { getAscsOverview: vi.fn() };
+  const api = { refbookGetAscsOverview: vi.fn() };
   const drill = { drill: vi.fn() };
 
   beforeEach(() => {
@@ -19,11 +19,13 @@ describe('reference allele names', () => {
 
   it('shortens names, retains full names for drilling, and clears an incomplete selection', () => {
     const longName = 'IGHV1-69*01_12345_67890_12345_67890';
-    api.getAscsOverview.mockReturnValue(of({ alleles: ['IGHV1*01', longName] }));
+    api.refbookGetAscsOverview.mockReturnValue(of({ alleles: ['IGHV1*01', longName] }));
     const component = new DashRefbookNamesComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService));
     component.selection = { species: 'Human', chain: 'IGH', asc: 'V1', sources: ['airrseq'], projects: ['study'] };
     component.ngOnChanges({ selection: new SimpleChange(null, component.selection, true) });
-    expect(api.getAscsOverview).toHaveBeenCalledWith('Human', 'IGH', 'V1', 'airrseq', undefined, 'study', undefined);
+    expect(api.refbookGetAscsOverview).toHaveBeenCalledWith(
+      'Human', 'IGH', 'V1', undefined, undefined, 'study', 'airrseq',
+    );
     expect(component.shortenedRows).toHaveLength(1);
     expect(component.shortenedRows[0]).toMatchObject({ full: longName, differences: 4 });
     component.open(component.shortenedRows[0]);
@@ -34,7 +36,7 @@ describe('reference allele names', () => {
   });
 
   it('reports an error instead of leaving the loading indicator active', () => {
-    api.getAscsOverview.mockReturnValue(throwError(() => ({ status: 400 })));
+    api.refbookGetAscsOverview.mockReturnValue(throwError(() => ({ status: 400 })));
     const component = new DashRefbookNamesComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService));
     component.selection = { species: 'Human', chain: 'IGH', asc: 'V1' };
     component.ngOnChanges({ selection: new SimpleChange(null, component.selection, true) });

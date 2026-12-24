@@ -33,7 +33,7 @@ export class RepSampleInfoComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.repseqService.getSampleInfoApi(this.species, this.dataset, this.sampleName).pipe(
+    this.repseqService.repseqGetSampleInfoApi(this.species, this.dataset, this.sampleName).pipe(
       retryWithBackoff(),
       catchError(error => {
         this.error = error;

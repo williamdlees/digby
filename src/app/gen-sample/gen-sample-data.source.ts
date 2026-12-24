@@ -27,7 +27,7 @@ export class GenSampleDataSource implements DataSource<GenSample> {
         this.errorSubject.next(null);
 
         if (species && datasets) {
-          this.genomicService.getSubjectsApi(species, datasets, pageIndex, pageSize, filter, sortBy, cols).pipe(
+          this.genomicService.genomicGetSubjectsApi(species, datasets, pageIndex, pageSize, filter, sortBy, cols).pipe(
             retryWithBackoff(),
             catchError(error => {
               this.errorSubject.next(error);

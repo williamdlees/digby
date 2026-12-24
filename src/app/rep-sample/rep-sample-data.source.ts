@@ -31,7 +31,7 @@ export class RepSampleDataSource implements DataSource<RepSample> {
         this.errorSubject.next(null);
 
         if (species && refSeq) {
-          this.repseqService.getSamplesApi(species, refSeq, pageIndex, pageSize, filter, sortBy, cols).pipe(
+          this.repseqService.repseqGetSamplesApi(species, refSeq, pageIndex, pageSize, filter, sortBy, cols).pipe(
             retryWithBackoff(),
             catchError(error => {
               this.errorSubject.next(error);

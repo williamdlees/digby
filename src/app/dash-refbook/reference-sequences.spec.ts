@@ -8,7 +8,7 @@ import { DashRefbookAlignmentComponent } from './dash-refbook-alignment/dash-ref
 import { DashRefbookTreeComponent } from './dash-refbook-tree/dash-refbook-tree.component';
 
 describe('reference sequence views', () => {
-  const api = { getAscAlignment: vi.fn() };
+  const api = { refbookGetAscAlignment: vi.fn() };
   const http = { get: vi.fn() };
   const drill = { drill: vi.fn() };
   const host = new ElementRef(document.createElement('div'));
@@ -78,11 +78,11 @@ describe('reference sequence views', () => {
 
   it('parses alignment rows, builds a variability profile and refetches on wrap change', () => {
     const alignment = ['      1   2', 'ref   AAA CCC', '       K', 'a1    aAA CCC', 'a2    AAA cCC'].join('\n');
-    api.getAscAlignment.mockReturnValue(of({ alignment, segment: 'V', legend: { ref: 'IGHV1*01' } }));
+    api.refbookGetAscAlignment.mockReturnValue(of({ alignment, segment: 'V', legend: { ref: 'IGHV1*01' } }));
     const component = new DashRefbookAlignmentComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService));
     component.selection = { species: 'Human', chain: 'IGH', asc: 'V1', sources: ['genomic'] };
     component.ngOnInit();
-    expect(api.getAscAlignment).toHaveBeenCalledWith('Human', 'IGH', 'V1', 20, 'genomic', undefined);
+    expect(api.refbookGetAscAlignment).toHaveBeenCalledWith('Human', 'IGH', 'V1', 20, undefined, 'genomic');
     expect(component.reference).toBe('IGHV1*01');
     expect(component.profile).toEqual({
       alleles: 2, codons: [{ codon: 1, nt: 1, aa: 1 }, { codon: 2, nt: 1, aa: 0 }],
@@ -93,23 +93,23 @@ describe('reference sequence views', () => {
     expect(component.rows[1]).toEqual({ name: 'ref', full: 'IGHV1*01', rest: '   AAA CCC' });
     component.codonWrap = 10;
     component.onWrapChange();
-    expect(api.getAscAlignment).toHaveBeenLastCalledWith('Human', 'IGH', 'V1', 10, 'genomic', undefined);
+    expect(api.refbookGetAscAlignment).toHaveBeenLastCalledWith('Human', 'IGH', 'V1', 10, undefined, 'genomic');
   });
 
   it('clears incomplete alignments and reports request errors on selection changes', () => {
     const component = new DashRefbookAlignmentComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService));
     component.selection = { species: 'Human' };
     component.ngOnInit();
-    expect(api.getAscAlignment).not.toHaveBeenCalled();
+    expect(api.refbookGetAscAlignment).not.toHaveBeenCalled();
     expect(component.alignment).toBe('');
     component.selection = { species: 'Human', chain: 'IGH', asc: 'J1', alleles: ['A'] };
-    api.getAscAlignment.mockReturnValueOnce(of({ alignment: 'ref AAA', segment: 'J' }))
+    api.refbookGetAscAlignment.mockReturnValueOnce(of({ alignment: 'ref AAA', segment: 'J' }))
       .mockReturnValueOnce(throwError(() => ({ status: 400 })));
     component.ngOnChanges({ selection: new SimpleChange(null, component.selection, false) });
     expect(component.regions).toEqual([]);
     expect(component.regionOf(1)).toBe('');
     expect(component.reference).toBe('ref');
-    expect(api.getAscAlignment).toHaveBeenCalledWith('Human', 'IGH', 'J1', 20, undefined, 'A');
+    expect(api.refbookGetAscAlignment).toHaveBeenCalledWith('Human', 'IGH', 'J1', 20, 'A', undefined);
     component.onWrapChange();
     expect(component.error).toBe('Could not load the alignment');
     expect(component.rows).toEqual([]);

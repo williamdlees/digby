@@ -29,7 +29,7 @@ export class DownloadsComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.repseqService.getSpeciesApi()
+    this.repseqService.repseqGetSpeciesApi()
       .pipe(catchError(err => { this.error = err.message; return EMPTY; }))
       .subscribe((resp: string[]) => {
         this.speciesList = resp;
@@ -52,7 +52,7 @@ export class DownloadsComponent implements OnInit {
     }
 
     this.loading = true;
-    this.repseqService.getDataSetApi(this.species)
+    this.repseqService.repseqGetDataSetApi(this.species)
       .pipe(catchError(err => { this.loading = false; this.error = err.message; return EMPTY; }))
       .subscribe((resp: { dataset: string, description: string }[]) => {
         this.datasets = resp;
@@ -61,7 +61,7 @@ export class DownloadsComponent implements OnInit {
           this.loading = false;
           return;
         }
-        this.repseqService.getDataSetInfoApi(this.species, this.dataset)
+        this.repseqService.repseqGetDataSetInfoApi(this.species, this.dataset)
           .pipe(catchError(err => { this.loading = false; this.error = err.message; return EMPTY; }))
           .subscribe(info => {
             this.loading = false;

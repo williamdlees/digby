@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -61,10 +61,10 @@ export class SystemService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getConfigApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getConfigApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getConfigApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getConfigApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public systemGetConfigApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public systemGetConfigApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public systemGetConfigApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public systemGetConfigApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 
@@ -100,17 +100,17 @@ export class SystemService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getLoginApi(username: string, password: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getLoginApi(username: string, password: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getLoginApi(username: string, password: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getLoginApi(username: string, password: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public systemGetLoginApi(username: string, password: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public systemGetLoginApi(username: string, password: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public systemGetLoginApi(username: string, password: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public systemGetLoginApi(username: string, password: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (username === null || username === undefined) {
-            throw new Error('Required parameter username was null or undefined when calling getLoginApi.');
+            throw new Error('Required parameter username was null or undefined when calling systemGetLoginApi.');
         }
 
         if (password === null || password === undefined) {
-            throw new Error('Required parameter password was null or undefined when calling getLoginApi.');
+            throw new Error('Required parameter password was null or undefined when calling systemGetLoginApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -145,10 +145,10 @@ export class SystemService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getRefreshApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getRefreshApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getRefreshApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getRefreshApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public systemGetRefreshApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public systemGetRefreshApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public systemGetRefreshApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public systemGetRefreshApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 

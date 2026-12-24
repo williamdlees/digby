@@ -55,7 +55,7 @@ export class RepExploreDataPanelComponent implements OnInit {
             if (this.dataset.length === 1) {
               this.error = null;
               this.loading = true;
-              this.repseqService.getDataSetInfoApi(this.species, this.dataset[0]).subscribe( (info) => {
+              this.repseqService.repseqGetDataSetInfoApi(this.species, this.dataset[0]).subscribe( (info) => {
                 this.loading = false;
                 this.datasetInfo = info;
               });

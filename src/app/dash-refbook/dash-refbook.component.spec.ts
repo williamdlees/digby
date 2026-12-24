@@ -7,7 +7,7 @@ import { DashDrillService } from './dash-drill.service';
 import { DashRefbookComponent } from './dash-refbook.component';
 
 describe('reference dashboard state', () => {
-  const api = { getAscsInLocusApi: vi.fn(), getProjects: vi.fn(), getSamples: vi.fn(), getAscsOverview: vi.fn() };
+  const api = { refbookGetAscsInLocusApi: vi.fn(), refbookGetProjectsApi: vi.fn(), refbookGetSamplesApi: vi.fn(), refbookGetAscsOverview: vi.fn() };
   const router = { url: '/dash_refbook', navigate: vi.fn() };
   let component: DashRefbookComponent;
   let selections: GeneTableSelectorService;
@@ -35,15 +35,15 @@ describe('reference dashboard state', () => {
     vi.useFakeTimers();
     vi.resetAllMocks();
     router.url = '/dash_refbook';
-    api.getAscsInLocusApi.mockReturnValue(of({
+    api.refbookGetAscsInLocusApi.mockReturnValue(of({
       ascs: ['IGHV1', 'IGHV2', 'IGHJ1'], segments: { IGHV1: 'V', IGHV2: 'V', IGHJ1: 'J' },
       genomic: true, airr_seq: true,
     }));
-    api.getProjects.mockReturnValue(of({ projects: [
+    api.refbookGetProjectsApi.mockReturnValue(of({ projects: [
       { name: 'study', accession: 'acc', samples: 2, sources: ['genomic', 'airrseq'] },
     ] }));
-    api.getSamples.mockReturnValue(of({ samples: [{ name: 'sample1', project: 'study', sources: ['airrseq'] }] }));
-    api.getAscsOverview.mockReturnValue(of({
+    api.refbookGetSamplesApi.mockReturnValue(of({ samples: [{ name: 'sample1', project: 'study', sources: ['airrseq'] }] }));
+    api.refbookGetAscsOverview.mockReturnValue(of({
       alleles: ['IGHV1*01', 'IGHV1*02'], genomic_counts: [5, 1], vdjbase_counts: [2, 4],
     }));
   });
@@ -57,7 +57,7 @@ describe('reference dashboard state', () => {
 
   it('loads genes and source availability, then filters samples and allele counts', () => {
     initialize();
-    expect(api.getAscsInLocusApi).toHaveBeenCalledWith('Human', 'IGH');
+    expect(api.refbookGetAscsInLocusApi).toHaveBeenCalledWith('Human', 'IGH');
     expect(component.available).toEqual({ genomic: true, airrseq: true });
     expect(component.selection.ascs).toEqual(['IGHV1']);
     expect(component.availableAscs).toEqual(['IGHV1', 'IGHV2']);
@@ -114,7 +114,7 @@ describe('reference dashboard state', () => {
     expect(component.activePanelId).toBe('allele');
     expect(component.selection.ascs).toEqual(['IGHV2']);
     expect(component.selectedAlleles).toEqual(['IGHV2*01']);
-    api.getAscsInLocusApi.mockReturnValue(throwError(() => ({ status: 404 })));
+    api.refbookGetAscsInLocusApi.mockReturnValue(throwError(() => ({ status: 404 })));
     selections.selection.next({ ...selections.selection.value, commonDatasets: ['IGK'] });
     vi.advanceTimersByTime(300);
     expect(component.locusUnavailable).toBe('The Explorer has no data for IGK.');
@@ -179,7 +179,7 @@ describe('reference dashboard state', () => {
   });
 
   it('snaps large sample-count thresholds to slider stops and combines active source filters', () => {
-    api.getAscsOverview.mockReturnValue(of({
+    api.refbookGetAscsOverview.mockReturnValue(of({
       alleles: ['IGHV1*01', 'IGHV1*02', 'IGHV1*03'],
       genomic_counts: [50, 20, 15],
       vdjbase_counts: [12, 2, 12],
@@ -204,7 +204,7 @@ describe('reference dashboard state', () => {
   });
 
   it('keeps successful allele counts when another gene request fails and fills missing source counts with zero', () => {
-    api.getAscsOverview.mockImplementation((_species, _chain, gene) => {
+    api.refbookGetAscsOverview.mockImplementation((_species, _chain, gene) => {
       if (gene === 'IGHV1') {
         return throwError(() => new Error('gene request failed'));
       }
@@ -234,8 +234,8 @@ describe('reference dashboard state', () => {
     initialize();
     component.onProjectsChange(['study']);
     component.onSamplesChange(['sample1']);
-    api.getProjects.mockReturnValue(throwError(() => new Error('projects unavailable')));
-    api.getSamples.mockReturnValue(throwError(() => new Error('samples unavailable')));
+    api.refbookGetProjectsApi.mockReturnValue(throwError(() => new Error('projects unavailable')));
+    api.refbookGetSamplesApi.mockReturnValue(throwError(() => new Error('samples unavailable')));
 
     component.toggleSource('genomic');
     component.onProjectsChange(['study']);
@@ -251,8 +251,8 @@ describe('reference dashboard state', () => {
     initialize();
     component.onProjectsChange(['study']);
     component.onSamplesChange(['sample1']);
-    api.getProjects.mockReturnValue(of({ projects: [] }));
-    api.getSamples.mockReturnValue(of({ samples: [] }));
+    api.refbookGetProjectsApi.mockReturnValue(of({ projects: [] }));
+    api.refbookGetSamplesApi.mockReturnValue(of({ samples: [] }));
     component.toggleSource('genomic');
     expect(component.selectedProjects).toEqual([]);
     expect(component.selectedSamples).toEqual([]);
@@ -264,11 +264,11 @@ describe('reference dashboard state', () => {
 
   it('reports non-404 locus failures and handles unavailable source data', () => {
     initialize();
-    api.getAscsInLocusApi.mockReturnValue(throwError(() => ({ status: 500 })));
+    api.refbookGetAscsInLocusApi.mockReturnValue(throwError(() => ({ status: 500 })));
     selections.selection.next({ ...selections.selection.value, commonDatasets: ['IGK'] });
     vi.advanceTimersByTime(300);
     expect(component.locusUnavailable).toBe('Could not load the genes for this locus.');
-    api.getAscsInLocusApi.mockReturnValue(of({ ascs: [], genomic: false, airr_seq: true }));
+    api.refbookGetAscsInLocusApi.mockReturnValue(of({ ascs: [], genomic: false, airr_seq: true }));
     selections.selection.next({ ...selections.selection.value, commonDatasets: ['IGL'] });
     vi.advanceTimersByTime(300);
     expect(component.selection.sources).toEqual(['airrseq']);

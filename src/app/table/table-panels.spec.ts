@@ -21,8 +21,8 @@ import { ReportRunService } from '../reports/report-run.service';
 import { TextFilterComponent } from './filter/text-filter/text-filter.component';
 
 describe('gene and sample table interactions', () => {
-  const genomic = { getSubjectsApi: vi.fn(), getSequencesApi: vi.fn() };
-  const repseq = { getSamplesApi: vi.fn(), getSequencesApi: vi.fn() };
+  const genomic = { genomicGetSubjectsApi: vi.fn(), genomicGetSequencesApi: vi.fn() };
+  const repseq = { repseqGetSamplesApi: vi.fn(), repseqGetSequencesApi: vi.fn() };
   const reports = { runReport: vi.fn() };
   const modal = { open: vi.fn() };
   let selector: GeneTableSelectorService;
@@ -30,10 +30,10 @@ describe('gene and sample table interactions', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.resetAllMocks();
-    genomic.getSubjectsApi.mockReturnValue(of({ total_items: 0, uniques: {}, samples: [] }));
-    genomic.getSequencesApi.mockReturnValue(of({ total_items: 0, uniques: {}, sequences: [] }));
-    repseq.getSamplesApi.mockReturnValue(of({ total_items: 0, uniques: {}, samples: [] }));
-    repseq.getSequencesApi.mockReturnValue(of({ total_items: 0, uniques: {}, samples: [] }));
+    genomic.genomicGetSubjectsApi.mockReturnValue(of({ total_items: 0, uniques: {}, samples: [] }));
+    genomic.genomicGetSequencesApi.mockReturnValue(of({ total_items: 0, uniques: {}, sequences: [] }));
+    repseq.repseqGetSamplesApi.mockReturnValue(of({ total_items: 0, uniques: {}, samples: [] }));
+    repseq.repseqGetSequencesApi.mockReturnValue(of({ total_items: 0, uniques: {}, samples: [] }));
     TestBed.overrideComponent(MatTable, { set: { template: '' } });
     TestBed.configureTestingModule({ providers: [
       GeneTableSelectorService, GenGeneSelectedService, RepGeneSelectedService,
@@ -73,7 +73,7 @@ describe('gene and sample table interactions', () => {
       field: 'sex', predicates: [{ field: 'sex', op: 'in', value: ['female'] }], sort,
     });
     expect(component.paginator.pageIndex).toBe(0);
-    expect(genomic.getSubjectsApi).toHaveBeenLastCalledWith('Human', 'gen', 0, 20,
+    expect(genomic.genomicGetSubjectsApi).toHaveBeenLastCalledWith('Human', 'gen', 0, 20,
       '[{"field":"sex","op":"in","value":["female"]}]', '[{"field":"sex","order":"asc"}]',
       JSON.stringify(component.displayedColumns));
     component.sendReportRequest('download_gen_data', 'csv', {});
@@ -99,7 +99,7 @@ describe('gene and sample table interactions', () => {
     component.isSelectedSamplesChecked = true;
     component.onSelectedSamplesChange();
     expect(component.filters).toEqual([{ field: 'allele', op: 'in', value: ['A', 'B'] }]);
-    expect(repseq.getSamplesApi).toHaveBeenLastCalledWith('Human', 'rep', 0, 20,
+    expect(repseq.repseqGetSamplesApi).toHaveBeenLastCalledWith('Human', 'rep', 0, 20,
       '[{"field":"allele","op":"in","value":["A","B"]}]', '[]', JSON.stringify(component.displayedColumns));
     component.sendReportRequest('rep_single_genotype', 'html',
       JSON.stringify({ name: 'sample1', sort_order: 'Gene', repSeqs: ['rep'] }));
@@ -123,7 +123,7 @@ describe('gene and sample table interactions', () => {
       field: 'name', predicates: [{ field: 'name', op: 'in', value: ['IGH'] }], sort,
     });
     component.loadSequencesPage();
-    expect(genomic.getSequencesApi).toHaveBeenLastCalledWith('Human', 'gen', 0, 20,
+    expect(genomic.genomicGetSequencesApi).toHaveBeenLastCalledWith('Human', 'gen', 0, 20,
       '[{"field":"name","op":"in","value":["IGH"]}]', '[{"field":"name","order":"asc"}]',
       JSON.stringify(component.displayedColumns));
     const dialog = { componentInstance: {} };
@@ -146,7 +146,7 @@ describe('gene and sample table interactions', () => {
     component.selectedSampleIds = ['sample1'];
     component.onSelectedIdsChange();
     component.loadSequencesPage();
-    expect(repseq.getSequencesApi).toHaveBeenLastCalledWith('Human', 'rep', 0, 20,
+    expect(repseq.repseqGetSequencesApi).toHaveBeenLastCalledWith('Human', 'rep', 0, 20,
       '[{"field":"sample_id","op":"in","value":["sample1"]}]', '[]', JSON.stringify(component.displayedColumns));
     const dialog = { componentInstance: {} };
     modal.open.mockReturnValue(dialog);

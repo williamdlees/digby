@@ -40,7 +40,7 @@ export class ReportRequestService {
 
   private fetchReport() {
     this.pollCount = 0;
-    this.reportsService.getReportsRunApi(
+    this.reportsService.reportsGetReportsRunApi(
       this.reportName,
       this.reportFormat,
       this.species,
@@ -91,7 +91,7 @@ export class ReportRequestService {
 
   private fetchReportStatus(jobId) {
     return defer(() =>
-      this.reportsService.getReportsStatus(jobId)
+      this.reportsService.reportsGetReportsStatus(jobId)
     ).pipe(
       catchError(err => {
         return of({status: 'FAILURE', description: this.formatError(err) });

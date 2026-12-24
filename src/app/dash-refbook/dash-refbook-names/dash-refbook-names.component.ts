@@ -62,9 +62,9 @@ export class DashRefbookNamesComponent implements OnChanges {
     this.isFetching = true;
     this.error = null;
 
-    this.refbookService.getAscsOverview(species, chain, asc, sourcesParam(this.selection),
-                                        allelesParam(this.selection), projectsParam(this.selection),
-                                        samplesParam(this.selection))
+    this.refbookService.refbookGetAscsOverview(species, chain, asc, allelesParam(this.selection),
+                                               samplesParam(this.selection),
+                                               projectsParam(this.selection), sourcesParam(this.selection))
       .pipe(retryWithBackoff(), catchError(() => {
         this.error = 'Could not load the allele names.';
         this.isFetching = false;

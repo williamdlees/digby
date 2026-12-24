@@ -33,7 +33,7 @@ export class RepExploreDataComponent implements OnInit {
       }
 
       // only apply a species/dataset pair the API offers; otherwise leave the current selection alone
-      this.repseqService.getDataSetApi(species)
+      this.repseqService.repseqGetDataSetApi(species)
         .pipe(catchError(() => EMPTY))
         .subscribe((resp: { dataset: string, description: string }[]) => {
           if (!resp.some(d => d.dataset === dataset)) {

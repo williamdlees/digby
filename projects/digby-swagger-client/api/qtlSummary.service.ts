@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -60,20 +60,27 @@ export class QtlSummaryService {
      * One row per ASC. &#x60;by_feature&#x60; counts that gene&#39;s own significant variants, so unlike the locus summary these do sum: a variant significant for two genes appears under each of them.
      * @param species 
      * @param locus 
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlGeneSummaryApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlGeneSummaryApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlGeneSummaryApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlGeneSummaryApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlGeneSummaryApi(species: string, locus: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlGeneSummaryApi(species: string, locus: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlGeneSummaryApi(species: string, locus: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlGeneSummaryApi(species: string, locus: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlGeneSummaryApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlGeneSummaryApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlGeneSummaryApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlGeneSummaryApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -94,6 +101,7 @@ export class QtlSummaryService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/gene_summary/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -106,16 +114,23 @@ export class QtlSummaryService {
      * Returns significant gene-usage variants by locus, segment and location
      * 
      * @param species 
+     * @param project Optional project to restrict the summary to.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlUsageSummaryApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlUsageSummaryApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlUsageSummaryApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlUsageSummaryApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlUsageSummaryApi(species: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlUsageSummaryApi(species: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlUsageSummaryApi(species: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlUsageSummaryApi(species: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlUsageSummaryApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlUsageSummaryApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -136,6 +151,7 @@ export class QtlSummaryService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/usage_summary/${encodeURIComponent(String(species))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

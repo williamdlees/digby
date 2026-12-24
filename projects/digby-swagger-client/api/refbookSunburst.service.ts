@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -60,20 +60,27 @@ export class RefbookSunburstService {
      * 
      * @param species 
      * @param locus 
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSunburstApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSunburstApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSunburstApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSunburstApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetSunburstApi(species: string, locus: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetSunburstApi(species: string, locus: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetSunburstApi(species: string, locus: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetSunburstApi(species: string, locus: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSunburstApi.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetSunburstApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getSunburstApi.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetSunburstApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -94,6 +101,7 @@ export class RefbookSunburstService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/sunburst/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

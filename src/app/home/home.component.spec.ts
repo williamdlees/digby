@@ -11,7 +11,7 @@ import { WordpressService } from './wordpress.service';
 describe('home page', () => {
   let config = new BehaviorSubject(new SysConfig(false, '', '', ''));
   const wordpress = { sysConfig: config, feedCategories: vi.fn(), fetchPosts: vi.fn(), fetchTopics: vi.fn() };
-  const repseq = { getSpeciesApi: vi.fn(), getDataSetApi: vi.fn() };
+  const repseq = { repseqGetSpeciesApi: vi.fn(), repseqGetDataSetApi: vi.fn() };
   const search = { search: vi.fn() };
   let component: HomeComponent;
 
@@ -23,8 +23,8 @@ describe('home page', () => {
     wordpress.feedCategories.mockReturnValue({ news: '1', help: '2' });
     wordpress.fetchPosts.mockReturnValue(of({ posts: [{ categories: [1, 3] }], totalPages: 2 }));
     wordpress.fetchTopics.mockReturnValue(of([{ id: 3, name: 'Research' }]));
-    repseq.getSpeciesApi.mockReturnValue(of(['Human', 'Mouse']));
-    repseq.getDataSetApi.mockReturnValue(of([{ dataset: 'IGH' }, { dataset: 'IGK' }]));
+    repseq.repseqGetSpeciesApi.mockReturnValue(of(['Human', 'Mouse']));
+    repseq.repseqGetDataSetApi.mockReturnValue(of([{ dataset: 'IGH' }, { dataset: 'IGK' }]));
     search.search.mockReturnValue(of([{ title: 'Result' }]));
     TestBed.configureTestingModule({ providers: [
       GeneTableSelectorService, { provide: WordpressService, useValue: wordpress },
@@ -69,11 +69,11 @@ describe('home page', () => {
     component.ngOnInit();
     component.openDownloads(true);
     component.openDownloads(true);
-    expect(repseq.getSpeciesApi).toHaveBeenCalledOnce();
+    expect(repseq.repseqGetSpeciesApi).toHaveBeenCalledOnce();
     expect(component.dlSpecies).toBe('Human');
     expect(component.dlDataset).toBe('IGH');
     component.selectDownloadSpecies('Mouse');
-    expect(repseq.getDataSetApi).toHaveBeenLastCalledWith('Mouse');
+    expect(repseq.repseqGetDataSetApi).toHaveBeenLastCalledWith('Mouse');
     component.searchSite(' IGHV ');
     vi.advanceTimersByTime(300);
     expect(search.search).toHaveBeenCalledWith('IGHV', 'Human');

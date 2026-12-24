@@ -12,7 +12,7 @@ vi.mock('@upsetjs/bundle', async importOriginal => ({
 }));
 
 describe('reference zygosity plot', () => {
-  const api = { getAscZygosity: vi.fn() };
+  const api = { refbookGetAscZygosity: vi.fn() };
   const drill = { drill: vi.fn() };
   let component: DashRefbookZygosityComponent;
 
@@ -39,12 +39,12 @@ describe('reference zygosity plot', () => {
   });
 
   it('draws carrier combinations and exports the selected most-carried alleles', () => {
-    api.getAscZygosity.mockReturnValue(of({ samples: [
+    api.refbookGetAscZygosity.mockReturnValue(of({ samples: [
       { name: 's1', sets: ['A', 'B'] }, { name: 's2', sets: ['A'] }, { name: 's3', sets: ['B'] },
     ] }));
     component.ngOnInit();
     vi.runAllTimers();
-    expect(api.getAscZygosity).toHaveBeenCalledWith('Human', 'IGH', 'V1', undefined, undefined, undefined, 'genomic');
+    expect(api.refbookGetAscZygosity).toHaveBeenCalledWith('Human', 'IGH', 'V1', undefined, undefined, undefined, 'genomic');
     expect(component.alleleCount).toBe(2);
     expect(UpSetJS.renderUpSet).toHaveBeenCalled();
     expect(component.exportTable.columns).toEqual(['alleles', 'n_alleles', 'samples']);
@@ -55,7 +55,7 @@ describe('reference zygosity plot', () => {
   });
 
   it('reports an API failure without drawing', () => {
-    api.getAscZygosity.mockReturnValue(throwError(() => ({ status: 400 })));
+    api.refbookGetAscZygosity.mockReturnValue(throwError(() => ({ status: 400 })));
     component.ngOnInit();
     expect(component.error).toBe('Failed to load zygosity data.');
     expect(component.isFetching).toBe(false);
@@ -63,10 +63,10 @@ describe('reference zygosity plot', () => {
   });
 
   it('fetches again when the selection changes, but not without a complete selection', () => {
-    api.getAscZygosity.mockReturnValue(of({ samples: [] }));
+    api.refbookGetAscZygosity.mockReturnValue(of({ samples: [] }));
     component.selection = { species: 'Human', chain: 'IGH' };
     component.ngOnInit();
-    expect(api.getAscZygosity).not.toHaveBeenCalled();
+    expect(api.refbookGetAscZygosity).not.toHaveBeenCalled();
     expect(component.exportTable.rows).toEqual([]);
     expect(component.exportScript).toBe('');
 
@@ -75,17 +75,17 @@ describe('reference zygosity plot', () => {
       alleles: ['A'], sources: ['airrseq'],
     };
     component.ngOnChanges({ selection: new SimpleChange(null, component.selection, true) });
-    expect(api.getAscZygosity).not.toHaveBeenCalled();
+    expect(api.refbookGetAscZygosity).not.toHaveBeenCalled();
     component.ngOnChanges({ selection: new SimpleChange(null, component.selection, false) });
-    expect(api.getAscZygosity).toHaveBeenCalledWith(
-      'Human', 'IGH', 'V2', 'P1', 'S1', 'A', 'airrseq',
+    expect(api.refbookGetAscZygosity).toHaveBeenCalledWith(
+      'Human', 'IGH', 'V2', 'A', 'S1', 'P1', 'airrseq',
     );
     vi.runAllTimers();
     expect(UpSetJS.renderUpSet).not.toHaveBeenCalled();
   });
 
   it('reports rendering errors and clears the chart', () => {
-    api.getAscZygosity.mockReturnValue(of({ samples: [{ name: 's1', sets: ['A'] }] }));
+    api.refbookGetAscZygosity.mockReturnValue(of({ samples: [{ name: 's1', sets: ['A'] }] }));
     vi.mocked(UpSetJS.renderUpSet).mockImplementation(() => {
       throw new Error('render failed');
     });
@@ -96,7 +96,7 @@ describe('reference zygosity plot', () => {
   });
 
   it('keeps all allele combinations when the top limit is cleared', () => {
-    api.getAscZygosity.mockReturnValue(of({ samples: [
+    api.refbookGetAscZygosity.mockReturnValue(of({ samples: [
       { name: 's1', sets: ['A', 'B'] }, { name: 's2', sets: ['B', 'C'] },
     ] }));
     component.ngOnInit();
@@ -112,7 +112,7 @@ describe('reference zygosity plot', () => {
   });
 
   it('drills into allele labels and individual samples in the plot', () => {
-    api.getAscZygosity.mockReturnValue(of({ samples: [
+    api.refbookGetAscZygosity.mockReturnValue(of({ samples: [
       { name: 'sample-1', sets: ['IGHV1*01'] },
       { name: 'sample-2', sets: ['IGHV1*02'] },
     ] }));

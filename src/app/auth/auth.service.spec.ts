@@ -7,7 +7,7 @@ import { AuthService } from './auth.service';
 import { SysConfig } from './sysconfig.model';
 
 describe('authentication service', () => {
-  const api = { getConfigApi: vi.fn(), getLoginApi: vi.fn(), getRefreshApi: vi.fn() };
+  const api = { systemGetConfigApi: vi.fn(), systemGetLoginApi: vi.fn(), systemGetRefreshApi: vi.fn() };
   const router = { navigate: vi.fn() };
   let service: AuthService;
 
@@ -33,31 +33,31 @@ describe('authentication service', () => {
 
   it('initializes an anonymous user for an unprotected site', async () => {
     const config = new SysConfig(false, '', '', '');
-    api.getConfigApi.mockReturnValue(of(config));
+    api.systemGetConfigApi.mockReturnValue(of(config));
     await firstValueFrom(service.initialize());
     expect(service.sysConfig.value).toBe(config);
     expect(service.user.value.userName).toBe('Anonymous');
     expect(service.user.value.appProtected).toBe(false);
-    expect(api.getRefreshApi).not.toHaveBeenCalled();
+    expect(api.systemGetRefreshApi).not.toHaveBeenCalled();
   });
 
   it('stores a persistent login and refreshes the access token on expiry', async () => {
-    api.getLoginApi.mockReturnValue(of({
+    api.systemGetLoginApi.mockReturnValue(of({
       username: 'alice', access_token: 'access', access_token_lifetime: 60,
       refresh_token: 'refresh', refresh_token_lifetime: 600,
     }));
-    api.getRefreshApi.mockReturnValue(of({ access_token: 'renewed', access_token_lifetime: 120 }));
+    api.systemGetRefreshApi.mockReturnValue(of({ access_token: 'renewed', access_token_lifetime: 120 }));
     await firstValueFrom(service.login('alice', 'password', true));
-    expect(api.getLoginApi).toHaveBeenCalledWith('alice', 'password');
+    expect(api.systemGetLoginApi).toHaveBeenCalledWith('alice', 'password');
     expect(service.user.value.accessToken).toBe('access');
     expect(JSON.parse(localStorage.getItem('authData')).userName).toBe('alice');
     vi.advanceTimersByTime(60_000);
-    expect(api.getRefreshApi).toHaveBeenCalledOnce();
+    expect(api.systemGetRefreshApi).toHaveBeenCalledOnce();
     expect(service.user.value.accessToken).toBe('renewed');
   });
 
   it('reports login errors without storing credentials', async () => {
-    api.getLoginApi.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
+    api.systemGetLoginApi.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
     await expect(firstValueFrom(service.login('alice', 'wrong', false)))
       .rejects.toBe('Bad user name or password');
     expect(localStorage.getItem('authData')).toBeNull();
@@ -72,10 +72,10 @@ describe('authentication service', () => {
       _refreshToken: 'refresh',
       _refreshTokenExpirationDate: '2025-01-01T00:10:00Z',
     }));
-    api.getConfigApi.mockReturnValue(of(new SysConfig(true, '', '', '')));
-    api.getRefreshApi.mockReturnValue(of({ access_token: 'renewed', access_token_lifetime: 60 }));
+    api.systemGetConfigApi.mockReturnValue(of(new SysConfig(true, '', '', '')));
+    api.systemGetRefreshApi.mockReturnValue(of({ access_token: 'renewed', access_token_lifetime: 60 }));
     service.initialize().subscribe();
-    expect(api.getRefreshApi).toHaveBeenCalledOnce();
+    expect(api.systemGetRefreshApi).toHaveBeenCalledOnce();
     expect(service.user.value.userName).toBe('alice');
     expect(service.user.value.accessToken).toBe('renewed');
   });
@@ -90,11 +90,11 @@ describe('authentication service', () => {
     }));
     service.autoLogin();
     expect(service.user.value).toBeNull();
-    expect(api.getRefreshApi).not.toHaveBeenCalled();
+    expect(api.systemGetRefreshApi).not.toHaveBeenCalled();
   });
 
   it('logs out, clears storage and cancels scheduled access refreshes', async () => {
-    api.getLoginApi.mockReturnValue(of({
+    api.systemGetLoginApi.mockReturnValue(of({
       username: 'alice', access_token: 'access', access_token_lifetime: 60,
       refresh_token: 'refresh', refresh_token_lifetime: 600,
     }));
@@ -104,11 +104,11 @@ describe('authentication service', () => {
     expect(localStorage.getItem('authData')).toBeNull();
     expect(service.user.value.accessToken).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/']);
-    expect(api.getRefreshApi).not.toHaveBeenCalled();
+    expect(api.systemGetRefreshApi).not.toHaveBeenCalled();
   });
 
   it('logs out and clears stored credentials when the refresh token expires', async () => {
-    api.getLoginApi.mockReturnValue(of({
+    api.systemGetLoginApi.mockReturnValue(of({
       username: 'alice', access_token: 'access', access_token_lifetime: 60,
       refresh_token: 'refresh', refresh_token_lifetime: 10,
     }));
@@ -119,11 +119,11 @@ describe('authentication service', () => {
     expect(localStorage.getItem('authData')).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/']);
     vi.advanceTimersByTime(50_000);
-    expect(api.getRefreshApi).not.toHaveBeenCalled();
+    expect(api.systemGetRefreshApi).not.toHaveBeenCalled();
   });
 
   it('replaces an older logout timer when another login starts a new session', async () => {
-    api.getLoginApi.mockReturnValueOnce(of({
+    api.systemGetLoginApi.mockReturnValueOnce(of({
       username: 'alice', access_token: 'first', access_token_lifetime: 60,
       refresh_token: 'first-refresh', refresh_token_lifetime: 10,
     })).mockReturnValueOnce(of({

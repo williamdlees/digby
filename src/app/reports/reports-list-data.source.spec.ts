@@ -5,7 +5,7 @@ import { GeneTableSelectorService } from '../gene-table-selector/gene-table-sele
 import { ReportsListDataSource } from './reports-list-data.source';
 
 describe('reports list data source', () => {
-  const api = { getReportsApi: vi.fn() };
+  const api = { reportsGetReportsApi: vi.fn() };
   let selection: GeneTableSelectorService;
   let source: ReportsListDataSource;
 
@@ -32,21 +32,21 @@ describe('reports list data source', () => {
       params: {}, filter_params: true, scope: ['gen_sample'], format: ['html'],
     };
     const filters = { combined: {}, gen: { gene: 'x' }, rep: {} };
-    api.getReportsApi.mockReturnValue(of({ reports: { sample: report }, filters }));
+    api.reportsGetReportsApi.mockReturnValue(of({ reports: { sample: report }, filters }));
     selection.selection.next({
       ...selection.selection.value, species: 'Mouse', datasets: ['one', 'two'], repSeqs: ['IGH', 'IGK'],
     });
     vi.advanceTimersByTime(499);
-    expect(api.getReportsApi).not.toHaveBeenCalled();
+    expect(api.reportsGetReportsApi).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
-    expect(api.getReportsApi).toHaveBeenCalledWith('Mouse', 'one,two', 'IGH,IGK');
+    expect(api.reportsGetReportsApi).toHaveBeenCalledWith('Mouse', 'one,two', 'IGH,IGK');
     expect(await firstValueFrom(source.connect())).toEqual([{ name: 'sample', ...report }]);
     expect(await firstValueFrom(source.globalReportFilterParams$)).toEqual(filters);
     expect(await firstValueFrom(source.loading$)).toBe(false);
   });
 
   it('publishes errors and resets the error after a successful reload', async () => {
-    api.getReportsApi.mockReturnValueOnce(throwError(() => ({ status: 400, message: 'invalid' })))
+    api.reportsGetReportsApi.mockReturnValueOnce(throwError(() => ({ status: 400, message: 'invalid' })))
       .mockReturnValueOnce(of({ reports: {}, filters: null }));
     vi.advanceTimersByTime(500);
     expect(await firstValueFrom(source.error$)).toEqual({ status: 400, message: 'invalid' });
@@ -54,6 +54,6 @@ describe('reports list data source', () => {
     source.reload();
     expect(await firstValueFrom(source.error$)).toBeNull();
     expect(await firstValueFrom(source.connect())).toEqual([]);
-    expect(api.getReportsApi).toHaveBeenCalledTimes(2);
+    expect(api.reportsGetReportsApi).toHaveBeenCalledTimes(2);
   });
 });

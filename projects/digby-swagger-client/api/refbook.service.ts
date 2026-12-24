@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -62,30 +62,40 @@ export class RefbookService {
      * @param locus 
      * @param asc 
      * @param wrap Codons per row, 5 to 60
+     * @param alleles Optional comma-separated allele names to include.
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAscAlignment(species: string, locus: string, asc: string, wrap?: number, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAscAlignment(species: string, locus: string, asc: string, wrap?: number, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAscAlignment(species: string, locus: string, asc: string, wrap?: number, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAscAlignment(species: string, locus: string, asc: string, wrap?: number, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetAscAlignment(species: string, locus: string, asc: string, wrap?: number, alleles?: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetAscAlignment(species: string, locus: string, asc: string, wrap?: number, alleles?: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetAscAlignment(species: string, locus: string, asc: string, wrap?: number, alleles?: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetAscAlignment(species: string, locus: string, asc: string, wrap?: number, alleles?: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAscAlignment.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetAscAlignment.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getAscAlignment.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetAscAlignment.');
         }
 
         if (asc === null || asc === undefined) {
-            throw new Error('Required parameter asc was null or undefined when calling getAscAlignment.');
+            throw new Error('Required parameter asc was null or undefined when calling refbookGetAscAlignment.');
         }
+
+
 
 
         let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
         if (wrap !== undefined && wrap !== null) {
             queryParameters = queryParameters.set('wrap', <any>wrap);
+        }
+        if (alleles !== undefined && alleles !== null) {
+            queryParameters = queryParameters.set('alleles', <any>alleles);
+        }
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -121,24 +131,36 @@ export class RefbookService {
      * @param species 
      * @param locus 
      * @param asc 
+     * @param alleles Optional comma-separated allele names to include.
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAscSeqs(species: string, locus: string, asc: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAscSeqs(species: string, locus: string, asc: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAscSeqs(species: string, locus: string, asc: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAscSeqs(species: string, locus: string, asc: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetAscSeqs(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetAscSeqs(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetAscSeqs(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetAscSeqs(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAscSeqs.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetAscSeqs.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getAscSeqs.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetAscSeqs.');
         }
 
         if (asc === null || asc === undefined) {
-            throw new Error('Required parameter asc was null or undefined when calling getAscSeqs.');
+            throw new Error('Required parameter asc was null or undefined when calling refbookGetAscSeqs.');
+        }
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (alleles !== undefined && alleles !== null) {
+            queryParameters = queryParameters.set('alleles', <any>alleles);
+        }
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -159,6 +181,7 @@ export class RefbookService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/asc_seqs/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(asc))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -173,24 +196,46 @@ export class RefbookService {
      * @param species 
      * @param locus 
      * @param asc 
+     * @param alleles Optional comma-separated allele names to include.
+     * @param samples Optional comma-separated sample names to include.
+     * @param projects Optional comma-separated project names to include.
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAscUsage(species: string, locus: string, asc: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAscUsage(species: string, locus: string, asc: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAscUsage(species: string, locus: string, asc: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAscUsage(species: string, locus: string, asc: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetAscUsage(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetAscUsage(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetAscUsage(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetAscUsage(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAscUsage.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetAscUsage.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getAscUsage.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetAscUsage.');
         }
 
         if (asc === null || asc === undefined) {
-            throw new Error('Required parameter asc was null or undefined when calling getAscUsage.');
+            throw new Error('Required parameter asc was null or undefined when calling refbookGetAscUsage.');
+        }
+
+
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (alleles !== undefined && alleles !== null) {
+            queryParameters = queryParameters.set('alleles', <any>alleles);
+        }
+        if (samples !== undefined && samples !== null) {
+            queryParameters = queryParameters.set('samples', <any>samples);
+        }
+        if (projects !== undefined && projects !== null) {
+            queryParameters = queryParameters.set('projects', <any>projects);
+        }
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -211,6 +256,7 @@ export class RefbookService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/asc_usage/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(asc))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -225,24 +271,46 @@ export class RefbookService {
      * @param species 
      * @param locus 
      * @param asc 
+     * @param alleles Optional comma-separated allele names to include.
+     * @param samples Optional comma-separated sample names to include.
+     * @param projects Optional comma-separated project names to include.
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAscZygosity(species: string, locus: string, asc: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAscZygosity(species: string, locus: string, asc: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAscZygosity(species: string, locus: string, asc: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAscZygosity(species: string, locus: string, asc: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetAscZygosity(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetAscZygosity(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetAscZygosity(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetAscZygosity(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAscZygosity.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetAscZygosity.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getAscZygosity.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetAscZygosity.');
         }
 
         if (asc === null || asc === undefined) {
-            throw new Error('Required parameter asc was null or undefined when calling getAscZygosity.');
+            throw new Error('Required parameter asc was null or undefined when calling refbookGetAscZygosity.');
+        }
+
+
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (alleles !== undefined && alleles !== null) {
+            queryParameters = queryParameters.set('alleles', <any>alleles);
+        }
+        if (samples !== undefined && samples !== null) {
+            queryParameters = queryParameters.set('samples', <any>samples);
+        }
+        if (projects !== undefined && projects !== null) {
+            queryParameters = queryParameters.set('projects', <any>projects);
+        }
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -263,6 +331,7 @@ export class RefbookService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/asc_zygousity/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(asc))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -276,20 +345,27 @@ export class RefbookService {
      * 
      * @param species 
      * @param locus 
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAscsInLocusApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAscsInLocusApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAscsInLocusApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAscsInLocusApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetAscsInLocusApi(species: string, locus: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetAscsInLocusApi(species: string, locus: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetAscsInLocusApi(species: string, locus: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetAscsInLocusApi(species: string, locus: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAscsInLocusApi.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetAscsInLocusApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getAscsInLocusApi.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetAscsInLocusApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -310,6 +386,7 @@ export class RefbookService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/ascs_in_locus/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -324,24 +401,46 @@ export class RefbookService {
      * @param species 
      * @param locus 
      * @param asc 
+     * @param alleles Optional comma-separated allele names to include.
+     * @param samples Optional comma-separated sample names to include.
+     * @param projects Optional comma-separated project names to include.
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAscsOverview(species: string, locus: string, asc: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAscsOverview(species: string, locus: string, asc: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAscsOverview(species: string, locus: string, asc: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAscsOverview(species: string, locus: string, asc: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetAscsOverview(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetAscsOverview(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetAscsOverview(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetAscsOverview(species: string, locus: string, asc: string, alleles?: string, samples?: string, projects?: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAscsOverview.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetAscsOverview.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getAscsOverview.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetAscsOverview.');
         }
 
         if (asc === null || asc === undefined) {
-            throw new Error('Required parameter asc was null or undefined when calling getAscsOverview.');
+            throw new Error('Required parameter asc was null or undefined when calling refbookGetAscsOverview.');
+        }
+
+
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (alleles !== undefined && alleles !== null) {
+            queryParameters = queryParameters.set('alleles', <any>alleles);
+        }
+        if (samples !== undefined && samples !== null) {
+            queryParameters = queryParameters.set('samples', <any>samples);
+        }
+        if (projects !== undefined && projects !== null) {
+            queryParameters = queryParameters.set('projects', <any>projects);
+        }
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -362,6 +461,7 @@ export class RefbookService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/ascs_overview/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(asc))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -375,20 +475,27 @@ export class RefbookService {
      * 
      * @param species 
      * @param locus 
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getProjectsApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getProjectsApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getProjectsApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getProjectsApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetProjectsApi(species: string, locus: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetProjectsApi(species: string, locus: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetProjectsApi(species: string, locus: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetProjectsApi(species: string, locus: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getProjectsApi.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetProjectsApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getProjectsApi.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetProjectsApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -409,6 +516,7 @@ export class RefbookService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/projects/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -423,10 +531,10 @@ export class RefbookService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getRefbookSummary(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getRefbookSummary(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getRefbookSummary(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getRefbookSummary(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetRefbookSummary(observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetRefbookSummary(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetRefbookSummary(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetRefbookSummary(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 
@@ -459,20 +567,32 @@ export class RefbookService {
      * 
      * @param species 
      * @param locus 
+     * @param projects Optional comma-separated project names to include.
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSamplesApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSamplesApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSamplesApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSamplesApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetSamplesApi(species: string, locus: string, projects?: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetSamplesApi(species: string, locus: string, projects?: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetSamplesApi(species: string, locus: string, projects?: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetSamplesApi(species: string, locus: string, projects?: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSamplesApi.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetSamplesApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getSamplesApi.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetSamplesApi.');
+        }
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (projects !== undefined && projects !== null) {
+            queryParameters = queryParameters.set('projects', <any>projects);
+        }
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -493,6 +613,7 @@ export class RefbookService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/samples/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -507,10 +628,10 @@ export class RefbookService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 

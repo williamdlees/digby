@@ -13,8 +13,8 @@ vi.mock('@upsetjs/bundle', async importOriginal => ({
 
 describe('reference allele detail', () => {
   const api = {
-    getAscsOverview: vi.fn(), getAscUsage: vi.fn(), getAscZygosity: vi.fn(),
-    getProjects: vi.fn(), getAscAlignment: vi.fn(), getAscSeqs: vi.fn(),
+    refbookGetAscsOverview: vi.fn(), refbookGetAscUsage: vi.fn(), refbookGetAscZygosity: vi.fn(),
+    refbookGetProjectsApi: vi.fn(), refbookGetAscAlignment: vi.fn(), refbookGetAscSeqs: vi.fn(),
   };
   const drill = { drill: vi.fn() };
   let component: DashRefbookAlleleComponent;
@@ -40,22 +40,22 @@ describe('reference allele detail', () => {
   });
 
   it('combines carriers from both databases without double-counting subjects', () => {
-    api.getAscsOverview.mockReturnValue(of({
+    api.refbookGetAscsOverview.mockReturnValue(of({
       alleles: ['A'], genomic_counts: [2], vdjbase_counts: [1], novel: 1, scoped: { genomic: true },
     }));
-    api.getAscUsage.mockReturnValue(of({ alleles: [
+    api.refbookGetAscUsage.mockReturnValue(of({ alleles: [
       { name: 'A', usage: ['0.1', '0.3', 'bad'], samples: ['P1_s1', 'P2_s2', 'P3_s3'] },
     ] }));
-    api.getAscZygosity.mockReturnValueOnce(of({ samples: [
+    api.refbookGetAscZygosity.mockReturnValueOnce(of({ samples: [
       { name: 'P1_s1', sets: ['A', 'B'] }, { name: 'P2_s2', sets: ['A'] },
     ] })).mockReturnValueOnce(of({ samples: [
       { name: 'P1_s1', sets: ['A', 'C'] }, { name: 'P3_s3', sets: ['B'] },
     ] }));
-    api.getProjects.mockReturnValue(of({ projects: [
+    api.refbookGetProjectsApi.mockReturnValue(of({ projects: [
       { name: 'P1', by_source: { genomic: 10, airrseq: 20 } }, { name: 'P2', by_source: { genomic: 5 } },
     ] }));
-    api.getAscAlignment.mockReturnValue(of({ alignment: 'alignment' }));
-    api.getAscSeqs.mockReturnValue(of({ alleles: [{ name: 'A', seq: 'AC', seq_gapped: 'A.C' }] }));
+    api.refbookGetAscAlignment.mockReturnValue(of({ alignment: 'alignment' }));
+    api.refbookGetAscSeqs.mockReturnValue(of({ alleles: [{ name: 'A', seq: 'AC', seq_gapped: 'A.C' }] }));
     component.ngOnInit();
     vi.runAllTimers();
     expect(component.isFetching).toBe(false);
@@ -86,14 +86,14 @@ describe('reference allele detail', () => {
 
   it('allows missing optional data and does not request disabled databases', () => {
     component.selection.sources = ['genomic'];
-    api.getAscsOverview.mockReturnValue(throwError(() => new Error('offline')));
-    api.getAscUsage.mockReturnValue(of({ alleles: [] }));
-    api.getAscZygosity.mockReturnValue(of({ samples: [] }));
-    api.getProjects.mockReturnValue(of({ projects: [] }));
-    api.getAscAlignment.mockReturnValue(of({ alignment: '' }));
-    api.getAscSeqs.mockReturnValue(of({ alleles: [] }));
+    api.refbookGetAscsOverview.mockReturnValue(throwError(() => new Error('offline')));
+    api.refbookGetAscUsage.mockReturnValue(of({ alleles: [] }));
+    api.refbookGetAscZygosity.mockReturnValue(of({ samples: [] }));
+    api.refbookGetProjectsApi.mockReturnValue(of({ projects: [] }));
+    api.refbookGetAscAlignment.mockReturnValue(of({ alignment: '' }));
+    api.refbookGetAscSeqs.mockReturnValue(of({ alleles: [] }));
     component.ngOnInit();
-    expect(api.getAscZygosity).toHaveBeenCalledOnce();
+    expect(api.refbookGetAscZygosity).toHaveBeenCalledOnce();
     expect(component.genomicAppearances).toBe(0);
     expect(component.carriers).toBe(0);
     expect(component.usageMedian).toBeNull();
@@ -101,12 +101,12 @@ describe('reference allele detail', () => {
   });
 
   it('reloads a changed allele and clears an incomplete selection', () => {
-    api.getAscsOverview.mockReturnValue(of({}));
-    api.getAscUsage.mockReturnValue(of({}));
-    api.getAscZygosity.mockReturnValue(of({}));
-    api.getProjects.mockReturnValue(of({}));
-    api.getAscAlignment.mockReturnValue(of({}));
-    api.getAscSeqs.mockReturnValue(of({ alleles: [{ name: 'B', seq: 'AC', seq_gapped: 'A.C' }] }));
+    api.refbookGetAscsOverview.mockReturnValue(of({}));
+    api.refbookGetAscUsage.mockReturnValue(of({}));
+    api.refbookGetAscZygosity.mockReturnValue(of({}));
+    api.refbookGetProjectsApi.mockReturnValue(of({}));
+    api.refbookGetAscAlignment.mockReturnValue(of({}));
+    api.refbookGetAscSeqs.mockReturnValue(of({ alleles: [{ name: 'B', seq: 'AC', seq_gapped: 'A.C' }] }));
     component.ngOnInit();
     expect(component.allele).toBe('A');
     expect(component.sequence.seq).toBe('');
@@ -119,12 +119,12 @@ describe('reference allele detail', () => {
     expect(component.allele).toBe('B');
     component.seqView = 'seq_gapped';
     expect(component.seqText()).toBe('>B\nA.C');
-    expect(api.getAscZygosity).toHaveBeenCalledTimes(4);
+    expect(api.refbookGetAscZygosity).toHaveBeenCalledTimes(4);
 
     component.selection = { species: 'Human' };
     component.ngOnChanges({ selection: new SimpleChange(previous, component.selection, false) });
     expect(component.allele).toBe('');
-    expect(api.getAscsOverview).toHaveBeenCalledTimes(2);
+    expect(api.refbookGetAscsOverview).toHaveBeenCalledTimes(2);
   });
 
   it('reports whether copying the selected sequence succeeds or fails', async () => {
@@ -150,12 +150,12 @@ describe('reference allele detail', () => {
     container.className = 'co-upset';
     Object.defineProperty(container, 'clientWidth', { value: 500 });
     host.appendChild(container);
-    api.getAscsOverview.mockReturnValue(of({ alleles: ['A'], genomic_counts: [1] }));
-    api.getAscUsage.mockReturnValue(of({ alleles: [] }));
-    api.getAscZygosity.mockReturnValue(of({ samples: [{ name: 'P1_s1', sets: ['A', 'B'] }] }));
-    api.getProjects.mockReturnValue(of({ projects: [] }));
-    api.getAscAlignment.mockReturnValue(of({ alignment: '' }));
-    api.getAscSeqs.mockReturnValue(of({ alleles: [] }));
+    api.refbookGetAscsOverview.mockReturnValue(of({ alleles: ['A'], genomic_counts: [1] }));
+    api.refbookGetAscUsage.mockReturnValue(of({ alleles: [] }));
+    api.refbookGetAscZygosity.mockReturnValue(of({ samples: [{ name: 'P1_s1', sets: ['A', 'B'] }] }));
+    api.refbookGetProjectsApi.mockReturnValue(of({ projects: [] }));
+    api.refbookGetAscAlignment.mockReturnValue(of({ alignment: '' }));
+    api.refbookGetAscSeqs.mockReturnValue(of({ alleles: [] }));
     component.ngOnInit();
     vi.runAllTimers();
     const options = vi.mocked(UpSetJS.renderUpSet).mock.calls[0][1];

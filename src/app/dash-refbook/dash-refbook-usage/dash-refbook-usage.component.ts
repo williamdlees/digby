@@ -108,9 +108,9 @@ export class DashRefbookUsageComponent implements OnInit, OnChanges {
     this.error = '';
     this.usageData = { alleles: [] };
 
-    this.refbookService.getAscUsage(this.selection.species, this.selection.chain, this.selection.asc,
-                     projectsParam(this.selection), samplesParam(this.selection),
-                     allelesParam(this.selection))
+    this.refbookService.refbookGetAscUsage(this.selection.species, this.selection.chain, this.selection.asc,
+                                           allelesParam(this.selection), samplesParam(this.selection),
+                                           projectsParam(this.selection))
       .pipe(
         retryWithBackoff(),
         catchError(err => {

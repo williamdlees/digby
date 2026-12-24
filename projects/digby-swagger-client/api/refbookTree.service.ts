@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -61,24 +61,36 @@ export class RefbookTreeService {
      * @param species 
      * @param locus 
      * @param asc 
+     * @param alleles Optional comma-separated allele names to include.
+     * @param sources Comma-separated data sources to include: genomic and/or airrseq. Defaults to both.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAscTree(species: string, locus: string, asc: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAscTree(species: string, locus: string, asc: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAscTree(species: string, locus: string, asc: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAscTree(species: string, locus: string, asc: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public refbookGetAscTree(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public refbookGetAscTree(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public refbookGetAscTree(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public refbookGetAscTree(species: string, locus: string, asc: string, alleles?: string, sources?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAscTree.');
+            throw new Error('Required parameter species was null or undefined when calling refbookGetAscTree.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getAscTree.');
+            throw new Error('Required parameter locus was null or undefined when calling refbookGetAscTree.');
         }
 
         if (asc === null || asc === undefined) {
-            throw new Error('Required parameter asc was null or undefined when calling getAscTree.');
+            throw new Error('Required parameter asc was null or undefined when calling refbookGetAscTree.');
+        }
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (alleles !== undefined && alleles !== null) {
+            queryParameters = queryParameters.set('alleles', <any>alleles);
+        }
+        if (sources !== undefined && sources !== null) {
+            queryParameters = queryParameters.set('sources', <any>sources);
         }
 
         let headers = this.defaultHeaders;
@@ -99,6 +111,7 @@ export class RefbookTreeService {
 
         return this.httpClient.get<any>(`${this.basePath}/refbook/asc_tree/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(asc))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

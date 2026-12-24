@@ -191,25 +191,25 @@ export class DashRefbookAlleleComponent
     const wanted = this.selection?.sources?.length ? this.selection.sources : DATA_SOURCES;
     // one call per database rather than one combined call: the combined response
     const zygosity = (source: DataSource) => (wanted.includes(source)
-      ? this.refbookService.getAscZygosity(species, chain, asc, projects, samples,
-                                           undefined, source)
+      ? this.refbookService.refbookGetAscZygosity(species, chain, asc, undefined, samples,
+                                                  projects, source)
           .pipe(soften({ samples: [] }))
       : of({ samples: [] as ZygSample[] }));
 
     forkJoin({
-      overview: this.refbookService.getAscsOverview(species, chain, asc, sources, alleles, projects, samples)
+      overview: this.refbookService.refbookGetAscsOverview(species, chain, asc, alleles, samples, projects, sources)
         .pipe(soften({ alleles: [], genomic_counts: [], vdjbase_counts: [], novel: 0, scoped: {} })),
-      usage: this.refbookService.getAscUsage(species, chain, asc, projects, samples, alleles)
+      usage: this.refbookService.refbookGetAscUsage(species, chain, asc, alleles, samples, projects)
         .pipe(soften({ alleles: [] })),
       // deliberately unfiltered by allele: the point is what this allele's carriers
       genomic: zygosity('genomic'),
       airrseq: zygosity('airrseq'),
       // per-project sample counts, the denominator behind the carrier percentages
-      projects: this.refbookService.getProjects(species, chain, sources)
+      projects: this.refbookService.refbookGetProjectsApi(species, chain, sources)
         .pipe(soften({ projects: [] })),
-      alignment: this.refbookService.getAscAlignment(species, chain, asc, 20, sources, alleles)
+      alignment: this.refbookService.refbookGetAscAlignment(species, chain, asc, 20, alleles, sources)
         .pipe(soften<{ alignment: string }>({ alignment: '' })),
-      sequences: this.refbookService.getAscSeqs(species, chain, asc)
+      sequences: this.refbookService.refbookGetAscSeqs(species, chain, asc)
         .pipe(soften<{ alleles: { name: string; seq: string; seq_gapped: string }[] }>({ alleles: [] })),
     })
       .pipe(catchError(err => {

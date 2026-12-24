@@ -535,9 +535,9 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
 
     const sources = sourcesParam(this.selection);
     forkJoin(genes.map(gene =>
-      this.refbookService.getAscsOverview(species, chain, gene, sources,
-                                          undefined, projectsParam(this.selection),
-                                          samplesParam(this.selection))
+      this.refbookService.refbookGetAscsOverview(species, chain, gene, undefined,
+                                                 samplesParam(this.selection),
+                                                 projectsParam(this.selection), sources)
         .pipe(catchError(() => of(null)))))
       .pipe(takeUntil(this.destroy$))
       .subscribe(results => {
@@ -578,7 +578,7 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.refbookService.getProjects(species, chain, sourcesParam(this.selection))
+    this.refbookService.refbookGetProjectsApi(species, chain, sourcesParam(this.selection))
       .pipe(catchError(() => EMPTY), takeUntil(this.destroy$))
       .subscribe((rec: { projects: typeof this.projects }) => {
         this.projects = rec.projects ?? [];
@@ -604,7 +604,7 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
 
     const projects = this.selectedProjects.length ? this.selectedProjects.join(',') : undefined;
 
-    this.refbookService.getSamples(species, chain, projects, sourcesParam(this.selection))
+    this.refbookService.refbookGetSamplesApi(species, chain, projects, sourcesParam(this.selection))
       .pipe(catchError(() => EMPTY), takeUntil(this.destroy$))
       .subscribe((rec: { samples: typeof this.samples }) => {
         this.samples = rec.samples ?? [];
@@ -710,7 +710,7 @@ export class DashRefbookComponent implements OnInit, OnDestroy {
     this.availableAscs = [];
 
     // deliberately unfiltered: this asks what the locus holds, which is what the
-    this.refbookService.getAscsInLocusApi(species, locus)
+    this.refbookService.refbookGetAscsInLocusApi(species, locus)
       .pipe(
         catchError(err => {
           // Clear the old locus's genes before reporting. Without this the

@@ -115,9 +115,9 @@ constructor(private refbookService: RefbookService, private drill: DashDrillServ
     this.isFetching = true;
     this.error = null;
 
-    this.refbookService.getAscsOverview(this.selection.species, this.selection.chain, this.selection.asc,
-                                        sourcesParam(this.selection), allelesParam(this.selection),
-                                        projectsParam(this.selection), samplesParam(this.selection))
+    this.refbookService.refbookGetAscsOverview(this.selection.species, this.selection.chain, this.selection.asc,
+                                               allelesParam(this.selection), samplesParam(this.selection),
+                                               projectsParam(this.selection), sourcesParam(this.selection))
       .pipe(
         retryWithBackoff(),
         catchError(err => {
@@ -191,7 +191,7 @@ constructor(private refbookService: RefbookService, private drill: DashDrillServ
     if (!species || !chain) { return; }
 
     this.projectsLoading = true;
-    this.refbookService.getProjects(species, chain, sourcesParam(this.selection))
+    this.refbookService.refbookGetProjectsApi(species, chain, sourcesParam(this.selection))
       .subscribe({
         next: (rec: { projects?: { name: string; by_source?: Record<string, number> }[] }) => {
           const projects = rec?.projects ?? [];

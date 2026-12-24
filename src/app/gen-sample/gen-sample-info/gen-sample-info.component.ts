@@ -35,7 +35,7 @@ export class GenSampleInfoComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.genSampleService.getSubjectInfoApi(this.species, this.dataset, this.sampleName).pipe(
+    this.genSampleService.genomicGetSubjectInfoApi(this.species, this.dataset, this.sampleName).pipe(
       retryWithBackoff(),
       catchError(error => {
         this.error = error;

@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -60,20 +60,27 @@ export class QtlService {
      * 
      * @param species 
      * @param locus 
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlAscsApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlAscsApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlAscsApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlAscsApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlAscsApi(species: string, locus: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlAscsApi(species: string, locus: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlAscsApi(species: string, locus: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlAscsApi(species: string, locus: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlAscsApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlAscsApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlAscsApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlAscsApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -94,6 +101,7 @@ export class QtlService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/ascs/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -107,20 +115,32 @@ export class QtlService {
      * With &#x60;asc&#x60;, the association with that ASC. Without, the strongest signal the variant showed against any ASC, which is the usual whole-locus view.
      * @param species 
      * @param locus 
+     * @param asc Optional ASC name to show only its association signal.
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlManhattanApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlManhattanApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlManhattanApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlManhattanApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlManhattanApi(species: string, locus: string, asc?: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlManhattanApi(species: string, locus: string, asc?: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlManhattanApi(species: string, locus: string, asc?: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlManhattanApi(species: string, locus: string, asc?: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlManhattanApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlManhattanApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlManhattanApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlManhattanApi.');
+        }
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (asc !== undefined && asc !== null) {
+            queryParameters = queryParameters.set('asc', <any>asc);
+        }
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -141,6 +161,7 @@ export class QtlService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/manhattan/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -153,16 +174,33 @@ export class QtlService {
      * Resolves a typed query to variants and genes across every locus
      * The two questions people arrive with are \&quot;I have a variant, is it a QTL here\&quot; and \&quot;I have a gene, does anything drive its usage\&quot; - neither of which starts from a Manhattan plot. Both are answered from the same box, so the caller does not have to know which locus to look in first.
      * @param species 
+     * @param kind Which result types to search.
+     * @param q Text to search for; fewer than two characters returns no matches.
+     * @param project Optional project to restrict the search to.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlSearchApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlSearchApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlSearchApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlSearchApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlSearchApi(species: string, kind?: 'both' | 'variant' | 'gene', q?: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlSearchApi(species: string, kind?: 'both' | 'variant' | 'gene', q?: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlSearchApi(species: string, kind?: 'both' | 'variant' | 'gene', q?: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlSearchApi(species: string, kind?: 'both' | 'variant' | 'gene', q?: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlSearchApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlSearchApi.');
+        }
+
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (kind !== undefined && kind !== null) {
+            queryParameters = queryParameters.set('kind', <any>kind);
+        }
+        if (q !== undefined && q !== null) {
+            queryParameters = queryParameters.set('q', <any>q);
+        }
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -183,6 +221,7 @@ export class QtlService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/search/${encodeURIComponent(String(species))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -197,10 +236,10 @@ export class QtlService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 
@@ -234,24 +273,31 @@ export class QtlService {
      * @param species 
      * @param locus 
      * @param variant 
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlVariantApi(species: string, locus: string, variant: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlVariantApi(species: string, locus: string, variant: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlVariantApi(species: string, locus: string, variant: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlVariantApi(species: string, locus: string, variant: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlVariantApi(species: string, locus: string, variant: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlVariantApi(species: string, locus: string, variant: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlVariantApi(species: string, locus: string, variant: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlVariantApi(species: string, locus: string, variant: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlVariantApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlVariantApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlVariantApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlVariantApi.');
         }
 
         if (variant === null || variant === undefined) {
-            throw new Error('Required parameter variant was null or undefined when calling getQtlVariantApi.');
+            throw new Error('Required parameter variant was null or undefined when calling qtlGetQtlVariantApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -272,6 +318,7 @@ export class QtlService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/variant/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(variant))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -285,20 +332,27 @@ export class QtlService {
      * The lookup people actually arrive with. Someone holding an id from a GWAS hit knows the id and nothing else - not which locus it falls in, and not which genes were scanned against it - so every offered locus is searched for an exact match rather than the caller being asked to guess.  Ids carry their contig (&#x60;chr22_22756855&#x60;, &#x60;igh_...&#x60;) and the loci sit on different contigs, so a match is unambiguous and the first one is the one.
      * @param species 
      * @param variant 
+     * @param project Optional project to restrict the search to.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlVariantLookupApi(species: string, variant: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlVariantLookupApi(species: string, variant: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlVariantLookupApi(species: string, variant: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlVariantLookupApi(species: string, variant: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlVariantLookupApi(species: string, variant: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlVariantLookupApi(species: string, variant: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlVariantLookupApi(species: string, variant: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlVariantLookupApi(species: string, variant: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlVariantLookupApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlVariantLookupApi.');
         }
 
         if (variant === null || variant === undefined) {
-            throw new Error('Required parameter variant was null or undefined when calling getQtlVariantLookupApi.');
+            throw new Error('Required parameter variant was null or undefined when calling qtlGetQtlVariantLookupApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -319,6 +373,7 @@ export class QtlService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/variant_lookup/${encodeURIComponent(String(species))}/${encodeURIComponent(String(variant))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -333,24 +388,39 @@ export class QtlService {
      * @param species 
      * @param locus 
      * @param variant 
+     * @param asc ASC name whose usage to return for each subject.
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlVariantUsageApi(species: string, locus: string, variant: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlVariantUsageApi(species: string, locus: string, variant: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlVariantUsageApi(species: string, locus: string, variant: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlVariantUsageApi(species: string, locus: string, variant: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlVariantUsageApi(species: string, locus: string, variant: string, asc: string, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlVariantUsageApi(species: string, locus: string, variant: string, asc: string, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlVariantUsageApi(species: string, locus: string, variant: string, asc: string, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlVariantUsageApi(species: string, locus: string, variant: string, asc: string, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlVariantUsageApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlVariantUsageApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlVariantUsageApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlVariantUsageApi.');
         }
 
         if (variant === null || variant === undefined) {
-            throw new Error('Required parameter variant was null or undefined when calling getQtlVariantUsageApi.');
+            throw new Error('Required parameter variant was null or undefined when calling qtlGetQtlVariantUsageApi.');
+        }
+
+        if (asc === null || asc === undefined) {
+            throw new Error('Required parameter asc was null or undefined when calling qtlGetQtlVariantUsageApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (asc !== undefined && asc !== null) {
+            queryParameters = queryParameters.set('asc', <any>asc);
+        }
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -371,6 +441,7 @@ export class QtlService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/variant_usage/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(variant))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

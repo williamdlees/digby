@@ -371,7 +371,21 @@
             "description": "Codons per row, 5 to 60",
             "in": "query",
             "name": "wrap",
-            "type": "integer"
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 60
+          },
+          {
+            "description": "Comma-separated data sources",
+            "in": "query",
+            "name": "sources",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "name": "alleles",
+            "type": "string",
+            "description": "Comma-separated allele names to report on"
           }
         ],
         "responses": {
@@ -416,6 +430,22 @@
         "summary": "Returns sequences of all alleles in an ASC",
         "tags": [
           "refbook"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          },
+          {
+            "in": "query",
+            "name": "alleles",
+            "type": "string",
+            "description": "Comma-separated allele names to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          }
         ]
       },
       "parameters": [
@@ -450,6 +480,22 @@
         "summary": "Hierarchical clustering of every allele in an ASC",
         "tags": [
           "refbook_tree"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          },
+          {
+            "in": "query",
+            "name": "alleles",
+            "type": "string",
+            "description": "Comma-separated allele names to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          }
         ]
       },
       "parameters": [
@@ -484,6 +530,36 @@
         "summary": "Returns usage statistics for all alleles in an ASC",
         "tags": [
           "refbook"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projects",
+            "type": "string",
+            "description": "Comma-separated projects to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "samples",
+            "type": "string",
+            "description": "Comma-separated samples to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "alleles",
+            "type": "string",
+            "description": "Comma-separated allele names to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          }
         ]
       },
       "parameters": [
@@ -518,6 +594,36 @@
         "summary": "Returns zygosity statistics for all subjects in a given ASC",
         "tags": [
           "refbook"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "projects",
+            "type": "string",
+            "description": "Comma-separated projects to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "samples",
+            "type": "string",
+            "description": "Comma-separated samples to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "alleles",
+            "type": "string",
+            "description": "Comma-separated allele names to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          }
         ]
       },
       "parameters": [
@@ -552,6 +658,15 @@
         "summary": "Returns the list of ASCs in a given locus for a given species",
         "tags": [
           "refbook"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          }
         ]
       },
       "parameters": [
@@ -580,6 +695,36 @@
         "summary": "Returns data for the overview refbook component",
         "tags": [
           "refbook"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          },
+          {
+            "in": "query",
+            "name": "alleles",
+            "type": "string",
+            "description": "Comma-separated allele names to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "projects",
+            "type": "string",
+            "description": "Comma-separated projects to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          },
+          {
+            "in": "query",
+            "name": "samples",
+            "type": "string",
+            "description": "Comma-separated samples to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          }
         ]
       },
       "parameters": [
@@ -614,6 +759,22 @@
         "summary": "Returns the projects held for a species and locus, per database",
         "tags": [
           "refbook"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          },
+          {
+            "in": "query",
+            "name": "projects",
+            "type": "string",
+            "description": "Comma-separated projects to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          }
         ]
       },
       "parameters": [
@@ -642,6 +803,22 @@
         "summary": "Returns the samples held for a species and locus, per database",
         "tags": [
           "refbook"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sources",
+            "type": "string",
+            "description": "Comma-separated database names; defaults to all sources",
+            "pattern": "^(genomic|airrseq)(,(genomic|airrseq))*$"
+          },
+          {
+            "in": "query",
+            "name": "projects",
+            "type": "string",
+            "description": "Comma-separated projects to restrict results to",
+            "pattern": "^[^,\\s]*(,[^,\\s]*)*$"
+          }
         ]
       },
       "parameters": [

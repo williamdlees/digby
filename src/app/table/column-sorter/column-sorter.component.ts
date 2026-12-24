@@ -34,7 +34,7 @@ function symmetricDifference(setA, setB) {
 }
 
 @Component({
-    selector: 'digby-table-column-sorter, button[digby-table-column-sorter]',
+    selector: 'app-table-column-sorter, button[digby-table-column-sorter]',
     templateUrl: './column-sorter.component.html',
     styleUrls: ['./column-sorter.component.css'],
     encapsulation: ViewEncapsulation.None,

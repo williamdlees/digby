@@ -135,9 +135,9 @@ export class DashRefbookZygosityComponent
     this.selectionState = null;
 
     this.refbookService
-      .getAscZygosity(this.selection.species, this.selection.chain, this.selection.asc,
-                     projectsParam(this.selection), samplesParam(this.selection),
-                     allelesParam(this.selection), sourcesParam(this.selection))
+      .refbookGetAscZygosity(this.selection.species, this.selection.chain, this.selection.asc,
+                            allelesParam(this.selection), samplesParam(this.selection),
+                            projectsParam(this.selection), sourcesParam(this.selection))
       .pipe(
         retryWithBackoff(),
         catchError(() => {

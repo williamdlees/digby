@@ -52,8 +52,8 @@ export class SiteSearchService {
       switchMap(sets => {
         const pick = (names: string[]) => names.filter(d => !locus || d.toUpperCase() === locus);
         const calls = [
-          ...pick(sets.repseq).map(d => this.names(this.repseqService.getSequencesApi(species, d, 0, PAGE_SIZE, nameFilter(query), undefined, COLS), 'AIRR-seq', species, d)),
-          ...pick(sets.genomic).map(d => this.names(this.genomicService.getSequencesApi(species, d, 0, PAGE_SIZE, nameFilter(query), undefined, COLS), 'Genomic', species, d)),
+          ...pick(sets.repseq).map(d => this.names(this.repseqService.repseqGetSequencesApi(species, d, 0, PAGE_SIZE, nameFilter(query), undefined, COLS), 'AIRR-seq', species, d)),
+          ...pick(sets.genomic).map(d => this.names(this.genomicService.genomicGetSequencesApi(species, d, 0, PAGE_SIZE, nameFilter(query), undefined, COLS), 'Genomic', species, d)),
         ];
         return (calls.length ? forkJoin(calls) : of([])).pipe(
           map(lists => [...familyResult(query, species, lists.flat()),
@@ -66,15 +66,15 @@ export class SiteSearchService {
   private speciesDatasets(species: string) {
     const names = (obs: Observable<any>) => obs.pipe(map((r: { dataset: string }[]) => r.map(d => d.dataset)), catchError(() => of([])));
     this.datasets[species] ??= forkJoin({
-      repseq: names(this.repseqService.getDataSetApi(species)),
-      genomic: names(this.genomicService.getDataSetApi(species)),
+      repseq: names(this.repseqService.repseqGetDataSetApi(species)),
+      genomic: names(this.genomicService.genomicGetDataSetApi(species)),
     }).pipe(shareReplay(1));
     return this.datasets[species];
   }
 
   // the genes the dashboard can open: pseudogenes and orphons have sequences but no ASC
   private locusAscs(species: string, locus: string) {
-    this.ascs[`${species}/${locus}`] ??= this.refbookService.getAscsInLocusApi(species, locus).pipe(
+    this.ascs[`${species}/${locus}`] ??= this.refbookService.refbookGetAscsInLocusApi(species, locus).pipe(
       map((r: { ascs: string[] }) => r.ascs ?? []), catchError(() => of([])), shareReplay(1));
     return this.ascs[`${species}/${locus}`];
   }

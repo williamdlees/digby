@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -61,24 +61,51 @@ export class QtlRegionService {
      * @param species 
      * @param locus 
      * @param variant 
+     * @param asc Optional ASC name to use for neighbouring variant signals.
+     * @param end End of an explicit 1-based inclusive range; requires start.
+     * @param start Start of an explicit 1-based inclusive range; requires end.
+     * @param window Width in base pairs, centred on the variant; clamped to 200-2000000.
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlRegionApi(species: string, locus: string, variant: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlRegionApi(species: string, locus: string, variant: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlRegionApi(species: string, locus: string, variant: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlRegionApi(species: string, locus: string, variant: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlRegionApi(species: string, locus: string, variant: string, asc?: string, end?: number, start?: number, window?: number, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlRegionApi(species: string, locus: string, variant: string, asc?: string, end?: number, start?: number, window?: number, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlRegionApi(species: string, locus: string, variant: string, asc?: string, end?: number, start?: number, window?: number, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlRegionApi(species: string, locus: string, variant: string, asc?: string, end?: number, start?: number, window?: number, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlRegionApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlRegionApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlRegionApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlRegionApi.');
         }
 
         if (variant === null || variant === undefined) {
-            throw new Error('Required parameter variant was null or undefined when calling getQtlRegionApi.');
+            throw new Error('Required parameter variant was null or undefined when calling qtlGetQtlRegionApi.');
+        }
+
+
+
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (asc !== undefined && asc !== null) {
+            queryParameters = queryParameters.set('asc', <any>asc);
+        }
+        if (end !== undefined && end !== null) {
+            queryParameters = queryParameters.set('end', <any>end);
+        }
+        if (start !== undefined && start !== null) {
+            queryParameters = queryParameters.set('start', <any>start);
+        }
+        if (window !== undefined && window !== null) {
+            queryParameters = queryParameters.set('window', <any>window);
+        }
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -99,6 +126,7 @@ export class QtlRegionService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/region/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(variant))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

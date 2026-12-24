@@ -54,7 +54,7 @@ export class GenExploreDataPanelComponent implements OnInit {
             if (this.dataset.length === 1) {
               this.error = null;
               this.loading = true;
-              this.genomicService.getDataSetInfoApi(this.species, this.dataset[0]).subscribe( (info) => {
+              this.genomicService.genomicGetDataSetInfoApi(this.species, this.dataset[0]).subscribe( (info) => {
                 this.loading = false;
                 this.datasetInfo = info;
               });

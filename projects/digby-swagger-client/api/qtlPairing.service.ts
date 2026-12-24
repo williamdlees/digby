@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -61,24 +61,39 @@ export class QtlPairingService {
      * @param species 
      * @param locus 
      * @param variant 
+     * @param conditional Pairing scan to use.
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlPairingApi(species: string, locus: string, variant: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlPairingApi(species: string, locus: string, variant: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlPairingApi(species: string, locus: string, variant: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlPairingApi(species: string, locus: string, variant: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlPairingApi(species: string, locus: string, variant: string, conditional: 'P(J|D)' | 'P(D|J)', project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlPairingApi(species: string, locus: string, variant: string, conditional: 'P(J|D)' | 'P(D|J)', project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlPairingApi(species: string, locus: string, variant: string, conditional: 'P(J|D)' | 'P(D|J)', project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlPairingApi(species: string, locus: string, variant: string, conditional: 'P(J|D)' | 'P(D|J)', project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlPairingApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlPairingApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlPairingApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlPairingApi.');
         }
 
         if (variant === null || variant === undefined) {
-            throw new Error('Required parameter variant was null or undefined when calling getQtlPairingApi.');
+            throw new Error('Required parameter variant was null or undefined when calling qtlGetQtlPairingApi.');
+        }
+
+        if (conditional === null || conditional === undefined) {
+            throw new Error('Required parameter conditional was null or undefined when calling qtlGetQtlPairingApi.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (conditional !== undefined && conditional !== null) {
+            queryParameters = queryParameters.set('conditional', <any>conditional);
+        }
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -99,6 +114,7 @@ export class QtlPairingService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/pairing/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}/${encodeURIComponent(String(variant))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -112,20 +128,40 @@ export class QtlPairingService {
      * 
      * @param species 
      * @param locus 
+     * @param conditional Pairing scan to use.
+     * @param limit Maximum variants to return, capped at 1000.
+     * @param project Project to use. Required when multiple projects have results for this locus.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getQtlPairingVariantsApi(species: string, locus: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getQtlPairingVariantsApi(species: string, locus: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getQtlPairingVariantsApi(species: string, locus: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getQtlPairingVariantsApi(species: string, locus: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public qtlGetQtlPairingVariantsApi(species: string, locus: string, conditional: 'P(J|D)' | 'P(D|J)', limit?: number, project?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public qtlGetQtlPairingVariantsApi(species: string, locus: string, conditional: 'P(J|D)' | 'P(D|J)', limit?: number, project?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public qtlGetQtlPairingVariantsApi(species: string, locus: string, conditional: 'P(J|D)' | 'P(D|J)', limit?: number, project?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public qtlGetQtlPairingVariantsApi(species: string, locus: string, conditional: 'P(J|D)' | 'P(D|J)', limit?: number, project?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getQtlPairingVariantsApi.');
+            throw new Error('Required parameter species was null or undefined when calling qtlGetQtlPairingVariantsApi.');
         }
 
         if (locus === null || locus === undefined) {
-            throw new Error('Required parameter locus was null or undefined when calling getQtlPairingVariantsApi.');
+            throw new Error('Required parameter locus was null or undefined when calling qtlGetQtlPairingVariantsApi.');
+        }
+
+        if (conditional === null || conditional === undefined) {
+            throw new Error('Required parameter conditional was null or undefined when calling qtlGetQtlPairingVariantsApi.');
+        }
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (limit !== undefined && limit !== null) {
+            queryParameters = queryParameters.set('limit', <any>limit);
+        }
+        if (conditional !== undefined && conditional !== null) {
+            queryParameters = queryParameters.set('conditional', <any>conditional);
+        }
+        if (project !== undefined && project !== null) {
+            queryParameters = queryParameters.set('project', <any>project);
         }
 
         let headers = this.defaultHeaders;
@@ -146,6 +182,7 @@ export class QtlPairingService {
 
         return this.httpClient.get<any>(`${this.basePath}/qtl/pairing_variants/${encodeURIComponent(String(species))}/${encodeURIComponent(String(locus))}`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

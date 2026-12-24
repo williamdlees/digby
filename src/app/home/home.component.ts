@@ -68,7 +68,7 @@ export class HomeComponent implements OnInit {
   // download picker: species and locus lists load the first time it opens
   openDownloads(open: boolean) {
     if (open && !this.dlSpeciesList.length) {
-      this.repseqService.getSpeciesApi().subscribe((species: string[]) => {
+      this.repseqService.repseqGetSpeciesApi().subscribe((species: string[]) => {
         this.dlSpeciesList = species;
         this.selectDownloadSpecies(species.includes('Human') ? 'Human' : species[0]);
       });
@@ -79,7 +79,7 @@ export class HomeComponent implements OnInit {
     this.dlSpecies = species;
     this.dlDatasets = [];
     this.dlDataset = '';
-    this.repseqService.getDataSetApi(species).subscribe((resp: { dataset: string }[]) => {
+    this.repseqService.repseqGetDataSetApi(species).subscribe((resp: { dataset: string }[]) => {
       this.dlDatasets = resp.map(d => d.dataset);
       this.dlDataset = this.dlDatasets[0] || '';
     });

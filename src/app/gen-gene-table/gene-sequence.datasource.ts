@@ -36,7 +36,7 @@ export class GeneSequenceDataSource implements DataSource<GeneSequence> {
         this.errorSubject.next(null);
 
         if (species && refSeq) {
-          this.genomicService.getSequencesApi(species, refSeq, pageIndex, pageSize, filter, sortBy, cols).pipe(
+          this.genomicService.genomicGetSequencesApi(species, refSeq, pageIndex, pageSize, filter, sortBy, cols).pipe(
             retryWithBackoff(),
             catchError(error => {
               this.errorSubject.next(error);

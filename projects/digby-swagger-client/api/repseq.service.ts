@@ -16,7 +16,7 @@ import { HttpClient, HttpHeaders, HttpParams,
          HttpResponse, HttpEvent }                           from '@angular/common/http';
 import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
-import { Observable }                                        from 'rxjs/Observable';
+import { Observable }                                        from 'rxjs';
 
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -63,17 +63,17 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllSamplesInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAllSamplesInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAllSamplesInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAllSamplesInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetAllSamplesInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public repseqGetAllSamplesInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public repseqGetAllSamplesInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public repseqGetAllSamplesInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAllSamplesInfoApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetAllSamplesInfoApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getAllSamplesInfoApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetAllSamplesInfoApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -92,7 +92,7 @@ export class RepseqService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/repseq/all_samples_info/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataset))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/repseq/all_samples_info/${encodeURIComponent(String(species))}/${encodeURIComponent(String(dataset))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -109,13 +109,13 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAllSubjectsGenotypeApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getAllSubjectsGenotypeApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getAllSubjectsGenotypeApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getAllSubjectsGenotypeApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetAllSubjectsGenotypeApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public repseqGetAllSubjectsGenotypeApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public repseqGetAllSubjectsGenotypeApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public repseqGetAllSubjectsGenotypeApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getAllSubjectsGenotypeApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetAllSubjectsGenotypeApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -134,7 +134,7 @@ export class RepseqService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/repseq/all_subjects_genotype/${encodeURIComponent(String(species))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/repseq/all_subjects_genotype/${encodeURIComponent(String(species))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -151,13 +151,13 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getDataSetApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getDataSetApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getDataSetApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getDataSetApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetDataSetApi(species: string, observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public repseqGetDataSetApi(species: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public repseqGetDataSetApi(species: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public repseqGetDataSetApi(species: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getDataSetApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetDataSetApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -176,7 +176,7 @@ export class RepseqService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/repseq/ref_seqs/${encodeURIComponent(String(species))}`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/repseq/ref_seqs/${encodeURIComponent(String(species))}`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
@@ -194,17 +194,17 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getDataSetInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getDataSetInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getDataSetInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getDataSetInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetDataSetInfoApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetDataSetInfoApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetDataSetInfoApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetDataSetInfoApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getDataSetInfoApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetDataSetInfoApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getDataSetInfoApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetDataSetInfoApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -242,28 +242,28 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<Blob>;
+    public repseqGetDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Blob>>;
+    public repseqGetDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Blob>>;
+    public repseqGetDownloadStudyGenotypes(species: string, studyName: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getDownloadStudyGenotypes.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetDownloadStudyGenotypes.');
         }
 
         if (studyName === null || studyName === undefined) {
-            throw new Error('Required parameter studyName was null or undefined when calling getDownloadStudyGenotypes.');
+            throw new Error('Required parameter studyName was null or undefined when calling repseqGetDownloadStudyGenotypes.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getDownloadStudyGenotypes.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetDownloadStudyGenotypes.');
         }
 
         let headers = this.defaultHeaders;
 
         // to determine the Accept header
         let httpHeaderAccepts: string[] = [
-            'application/json'
+            'text/plain'
         ];
         const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
         if (httpHeaderAcceptSelected != undefined) {
@@ -275,8 +275,9 @@ export class RepseqService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/repseq/download_study_genotypes/${encodeURIComponent(String(species))}/${encodeURIComponent(String(studyName))}/${encodeURIComponent(String(dataset))}`,
+        return this.httpClient.get(`${this.basePath}/repseq/download_study_genotypes/${encodeURIComponent(String(species))}/${encodeURIComponent(String(studyName))}/${encodeURIComponent(String(dataset))}`,
             {
+                responseType: "blob",
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -294,28 +295,28 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<Blob>;
+    public repseqGetDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Blob>>;
+    public repseqGetDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Blob>>;
+    public repseqGetDownloadStudyHaplotypes(species: string, studyName: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getDownloadStudyHaplotypes.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetDownloadStudyHaplotypes.');
         }
 
         if (studyName === null || studyName === undefined) {
-            throw new Error('Required parameter studyName was null or undefined when calling getDownloadStudyHaplotypes.');
+            throw new Error('Required parameter studyName was null or undefined when calling repseqGetDownloadStudyHaplotypes.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getDownloadStudyHaplotypes.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetDownloadStudyHaplotypes.');
         }
 
         let headers = this.defaultHeaders;
 
         // to determine the Accept header
         let httpHeaderAccepts: string[] = [
-            'application/json'
+            'text/plain'
         ];
         const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
         if (httpHeaderAcceptSelected != undefined) {
@@ -327,8 +328,9 @@ export class RepseqService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/repseq/download_study_haplotypes/${encodeURIComponent(String(species))}/${encodeURIComponent(String(studyName))}/${encodeURIComponent(String(dataset))}`,
+        return this.httpClient.get(`${this.basePath}/repseq/download_study_haplotypes/${encodeURIComponent(String(species))}/${encodeURIComponent(String(studyName))}/${encodeURIComponent(String(dataset))}`,
             {
+                responseType: "blob",
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -346,28 +348,28 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getDownloadStudyScript(species: string, studyId: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getDownloadStudyScript(species: string, studyId: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getDownloadStudyScript(species: string, studyId: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getDownloadStudyScript(species: string, studyId: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetDownloadStudyScript(species: string, studyId: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<Blob>;
+    public repseqGetDownloadStudyScript(species: string, studyId: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Blob>>;
+    public repseqGetDownloadStudyScript(species: string, studyId: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Blob>>;
+    public repseqGetDownloadStudyScript(species: string, studyId: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getDownloadStudyScript.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetDownloadStudyScript.');
         }
 
         if (studyId === null || studyId === undefined) {
-            throw new Error('Required parameter studyId was null or undefined when calling getDownloadStudyScript.');
+            throw new Error('Required parameter studyId was null or undefined when calling repseqGetDownloadStudyScript.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getDownloadStudyScript.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetDownloadStudyScript.');
         }
 
         let headers = this.defaultHeaders;
 
         // to determine the Accept header
         let httpHeaderAccepts: string[] = [
-            'application/json'
+            'text/plain'
         ];
         const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
         if (httpHeaderAcceptSelected != undefined) {
@@ -379,8 +381,9 @@ export class RepseqService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/repseq/download_study_script/${encodeURIComponent(String(species))}/${encodeURIComponent(String(studyId))}/${encodeURIComponent(String(dataset))}`,
+        return this.httpClient.get(`${this.basePath}/repseq/download_study_script/${encodeURIComponent(String(species))}/${encodeURIComponent(String(studyId))}/${encodeURIComponent(String(dataset))}`,
             {
+                responseType: "blob",
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
@@ -397,17 +400,17 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getGenotypeApi(species: string, subjectName: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getGenotypeApi(species: string, subjectName: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getGenotypeApi(species: string, subjectName: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getGenotypeApi(species: string, subjectName: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetGenotypeApi(species: string, subjectName: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetGenotypeApi(species: string, subjectName: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetGenotypeApi(species: string, subjectName: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetGenotypeApi(species: string, subjectName: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getGenotypeApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetGenotypeApi.');
         }
 
         if (subjectName === null || subjectName === undefined) {
-            throw new Error('Required parameter subjectName was null or undefined when calling getGenotypeApi.');
+            throw new Error('Required parameter subjectName was null or undefined when calling repseqGetGenotypeApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -442,10 +445,10 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getNovelsApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getNovelsApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getNovelsApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getNovelsApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetNovelsApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetNovelsApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetNovelsApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetNovelsApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 
@@ -481,17 +484,17 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getNovelsSpApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getNovelsSpApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getNovelsSpApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getNovelsSpApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetNovelsSpApi(species: string, dataset: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetNovelsSpApi(species: string, dataset: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetNovelsSpApi(species: string, dataset: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetNovelsSpApi(species: string, dataset: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getNovelsSpApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetNovelsSpApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getNovelsSpApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetNovelsSpApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -529,21 +532,21 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSampleInfoApi(species: string, dataset: string, sample: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSampleInfoApi(species: string, dataset: string, sample: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSampleInfoApi(species: string, dataset: string, sample: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSampleInfoApi(species: string, dataset: string, sample: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetSampleInfoApi(species: string, dataset: string, sample: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetSampleInfoApi(species: string, dataset: string, sample: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetSampleInfoApi(species: string, dataset: string, sample: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetSampleInfoApi(species: string, dataset: string, sample: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSampleInfoApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetSampleInfoApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getSampleInfoApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetSampleInfoApi.');
         }
 
         if (sample === null || sample === undefined) {
-            throw new Error('Required parameter sample was null or undefined when calling getSampleInfoApi.');
+            throw new Error('Required parameter sample was null or undefined when calling repseqGetSampleInfoApi.');
         }
 
         let headers = this.defaultHeaders;
@@ -585,17 +588,17 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetSamplesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSamplesApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetSamplesApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getSamplesApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetSamplesApi.');
         }
 
 
@@ -660,17 +663,17 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetSequencesApi(species: string, dataset: string, pageNumber?: number, pageSize?: number, filter?: string, sortBy?: string, cols?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (species === null || species === undefined) {
-            throw new Error('Required parameter species was null or undefined when calling getSequencesApi.');
+            throw new Error('Required parameter species was null or undefined when calling repseqGetSequencesApi.');
         }
 
         if (dataset === null || dataset === undefined) {
-            throw new Error('Required parameter dataset was null or undefined when calling getSequencesApi.');
+            throw new Error('Required parameter dataset was null or undefined when calling repseqGetSequencesApi.');
         }
 
 
@@ -728,10 +731,10 @@ export class RepseqService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
-    public getSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
-    public getSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
-    public getSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public repseqGetSpeciesApi(observe?: 'body', reportProgress?: boolean): Observable<Array<any>>;
+    public repseqGetSpeciesApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<any>>>;
+    public repseqGetSpeciesApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<any>>>;
+    public repseqGetSpeciesApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         let headers = this.defaultHeaders;
 
@@ -749,7 +752,44 @@ export class RepseqService {
             'application/json'
         ];
 
-        return this.httpClient.get<any>(`${this.basePath}/repseq/species`,
+        return this.httpClient.get<Array<any>>(`${this.basePath}/repseq/species`,
+            {
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Return total_species, annotated_repertoires and annotated_genomic_loci
+     * Species are unique across both collections. Sample records are counted once per database, including records repeated across loci.
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public repseqGetVdjBasesStatsApi(observe?: 'body', reportProgress?: boolean): Observable<any>;
+    public repseqGetVdjBasesStatsApi(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<any>>;
+    public repseqGetVdjBasesStatsApi(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<any>>;
+    public repseqGetVdjBasesStatsApi(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+
+        return this.httpClient.get<any>(`${this.basePath}/repseq/vdjbases_stats`,
             {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,

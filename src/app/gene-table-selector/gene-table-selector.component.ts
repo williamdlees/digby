@@ -163,7 +163,7 @@ export class GeneTableSelectorComponent implements OnInit, AfterViewInit, OnDest
 
   updateSpecies(selection) {
     console.log("updating species selection in GeneTableSelectorComponent");
-    this.genomicService.getSpeciesApi()
+    this.genomicService.genomicGetSpeciesApi()
       .pipe(
         retryWithBackoff(),
         catchError(err => {
@@ -199,7 +199,7 @@ export class GeneTableSelectorComponent implements OnInit, AfterViewInit, OnDest
   }
 
   updateGen(selectedNames: string[]) {
-    this.genomicService.getDataSetApi(this.selectedSpecies.name)
+    this.genomicService.genomicGetDataSetApi(this.selectedSpecies.name)
       .pipe(
         retryWithBackoff(),
         catchError(err => {
@@ -254,7 +254,7 @@ export class GeneTableSelectorComponent implements OnInit, AfterViewInit, OnDest
 
   updateAssemblies(selectedNames: string[]) {
     if (this.selectedGen.length > 0) {
-      this.genomicService.getAssemblyApi(this.selectedSpecies.name, this.selectedGen.map(x => x.text).join())
+      this.genomicService.genomicGetAssemblyApi(this.selectedSpecies.name, this.selectedGen.map(x => x.text).join())
         .pipe(
           retryWithBackoff(),
           catchError(err => {
@@ -308,7 +308,7 @@ export class GeneTableSelectorComponent implements OnInit, AfterViewInit, OnDest
 
 
   updateRep(selectedNames: string[]) {
-    this.repseqService.getDataSetApi(this.selectedSpecies.name)
+    this.repseqService.repseqGetDataSetApi(this.selectedSpecies.name)
       .pipe(
         retryWithBackoff(),
         catchError(err => {

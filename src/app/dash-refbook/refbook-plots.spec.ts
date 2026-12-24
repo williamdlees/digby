@@ -8,7 +8,7 @@ import { DashRefbookUsageComponent } from './dash-refbook-usage/dash-refbook-usa
 import { SpeciesGeneSelection } from '../shared/models/species-gene-selection.model';
 
 describe('reference dashboard plots', () => {
-  const api = { getAscsOverview: vi.fn(), getAscUsage: vi.fn(), getProjects: vi.fn() };
+  const api = { refbookGetAscsOverview: vi.fn(), refbookGetAscUsage: vi.fn(), refbookGetProjectsApi: vi.fn() };
   const drill = { drill: vi.fn() };
   const host = new ElementRef(document.createElement('div'));
   const selection = { species: 'Human', chain: 'IGH', asc: 'V1', sources: ['genomic', 'airrseq'] as ('genomic' | 'airrseq')[] };
@@ -24,20 +24,22 @@ describe('reference dashboard plots', () => {
   it('draws allele counts by source, sorts, drills and loads project breakdowns', () => {
     vi.useFakeTimers();
     try {
-      api.getAscsOverview.mockReturnValue(of({
+      api.refbookGetAscsOverview.mockReturnValue(of({
         total: 3, novel: 1, baseline: 2, alleles: ['IGHV1*01', 'IGHV1*02', 'IGHV1*03'],
         genomic_only_counts: [1, 0, 0], vdjbase_only_counts: [2, 0, 0], both_counts: [3, 1, 0],
         genomic_counts: [4, 1, 0], vdjbase_counts: [5, 1, 0],
         cohort: { genomic: 10, airrseq: 12, shared: 5 },
       }));
-      api.getProjects.mockReturnValue(of({ projects: [
+      api.refbookGetProjectsApi.mockReturnValue(of({ projects: [
         { name: 'study', by_source: { genomic: 4, airrseq: 5 } },
       ] }));
       const component = new DashRefbookOverviewComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService), host);
       component.selection = selection;
       component.ngOnInit();
       vi.runAllTimers();
-      expect(api.getAscsOverview).toHaveBeenCalledWith('Human', 'IGH', 'V1', 'genomic,airrseq', undefined, undefined, undefined);
+      expect(api.refbookGetAscsOverview).toHaveBeenCalledWith(
+        'Human', 'IGH', 'V1', undefined, undefined, undefined, 'genomic,airrseq',
+      );
       // by default each bar is the share of its own cohort (10 genomic-only, 12 AIRR-seq-only, 5 shared)
       expect(component.plotData).toEqual([
         expect.objectContaining({ name: 'Genomic only', x: [null, null, 100 * 1 / 10] }),
@@ -56,7 +58,7 @@ describe('reference dashboard plots', () => {
       component.onPlotClick({ points: [{ customdata: ['IGHV1*02', 1] }] });
       expect(drill.drill).toHaveBeenCalledWith('allele', 'IGHV1*02');
       component.toggleProjects();
-      expect(api.getProjects).toHaveBeenCalledWith('Human', 'IGH', 'genomic,airrseq');
+      expect(api.refbookGetProjectsApi).toHaveBeenCalledWith('Human', 'IGH', 'genomic,airrseq');
       expect(component.projectData).toEqual([
         expect.objectContaining({ name: 'Genomic', x: ['study'], y: [4] }),
         expect.objectContaining({ name: 'AIRR-seq', x: ['study'], y: [5] }),
@@ -68,14 +70,14 @@ describe('reference dashboard plots', () => {
   });
 
   it('draws nonempty usage distributions and drills to sample or allele', () => {
-    api.getAscUsage.mockReturnValue(of({ alleles: [
+    api.refbookGetAscUsage.mockReturnValue(of({ alleles: [
       { name: 'IGHV1*01', usage: [0.1, 0.2], samples: ['s1', 's2'] },
       { name: 'IGHV1*02', usage: [], samples: [] },
     ] }));
     const component = new DashRefbookUsageComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService), host);
     component.selection = selection;
     component.ngOnInit();
-    expect(api.getAscUsage).toHaveBeenCalledWith('Human', 'IGH', 'V1', undefined, undefined, undefined);
+    expect(api.refbookGetAscUsage).toHaveBeenCalledWith('Human', 'IGH', 'V1', undefined, undefined, undefined);
     expect(component.plotData).toEqual([
       expect.objectContaining({ name: 'IGHV1*01', x: [0.1, 0.2], customdata: ['s1', 's2'], boxpoints: 'all' }),
     ]);
@@ -87,7 +89,7 @@ describe('reference dashboard plots', () => {
   });
 
   it('clears incomplete selections and reports usage request errors', () => {
-    api.getAscUsage.mockReturnValue(throwError(() => ({ status: 400 })));
+    api.refbookGetAscUsage.mockReturnValue(throwError(() => ({ status: 400 })));
     const component = new DashRefbookUsageComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService), host);
     component.selection = selection;
     component.ngOnInit();
@@ -97,13 +99,13 @@ describe('reference dashboard plots', () => {
     component.fetchUsageData();
     expect(component.error).toBe('');
     expect(component.plotData).toEqual([]);
-    expect(api.getAscUsage).toHaveBeenCalledOnce();
+    expect(api.refbookGetAscUsage).toHaveBeenCalledOnce();
   });
 
   it('updates overview for one selected source, empty selection and request failures', () => {
     vi.useFakeTimers();
     try {
-      api.getAscsOverview.mockReturnValueOnce(of({
+      api.refbookGetAscsOverview.mockReturnValueOnce(of({
         alleles: Array.from({ length: 24 }, (_, i) => `IGHV1*${i}`),
         genomic_counts: Array.from({ length: 24 }, (_, i) => i),
         vdjbase_counts: [], genomic_only_counts: [], vdjbase_only_counts: [], both_counts: [],
@@ -133,12 +135,12 @@ describe('reference dashboard plots', () => {
   it('renders independent counts without shared samples and handles a failed project breakdown', () => {
     vi.useFakeTimers();
     try {
-      api.getAscsOverview.mockReturnValue(of({
+      api.refbookGetAscsOverview.mockReturnValue(of({
         alleles: ['A', 'B'], genomic_counts: [0, 3], vdjbase_counts: [2, 0],
         genomic_only_counts: [], vdjbase_only_counts: [], both_counts: [],
         cohort: { genomic: 3, airrseq: 2, shared: 0 },
       }));
-      api.getProjects.mockReturnValue(throwError(() => new Error('unavailable')));
+      api.refbookGetProjectsApi.mockReturnValue(throwError(() => new Error('unavailable')));
       const component = new DashRefbookOverviewComponent(TestBed.inject(RefbookService), TestBed.inject(DashDrillService), host);
       component.selection = { ...selection, sources: ['airrseq'] };
       component.ngOnInit();

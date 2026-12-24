@@ -125,9 +125,9 @@ export class DashRefbookAlignmentComponent implements OnInit, OnChanges {
     this.error = null;
 
     this.refbookService
-      .getAscAlignment(this.selection.species, this.selection.chain, this.selection.asc,
-                       this.codonWrap, sourcesParam(this.selection),
-                       allelesParam(this.selection))
+      .refbookGetAscAlignment(this.selection.species, this.selection.chain, this.selection.asc,
+                              this.codonWrap, allelesParam(this.selection),
+                              sourcesParam(this.selection))
       .pipe(
         retryWithBackoff(),
         catchError(err => {

@@ -32,7 +32,7 @@ export class AuthService {
   // Should be run as an initializer so that the app gets blocked until we know which
   // way we're heading
   initialize() {
-    return this.systemService.getConfigApi()
+    return this.systemService.systemGetConfigApi()
       .pipe(
         catchError(err => {
           console.log("error in getconfigapi call");
@@ -53,7 +53,7 @@ export class AuthService {
   }
 
   login(userName: string, password: string, stay: boolean) {
-    return this.systemService.getLoginApi(
+    return this.systemService.systemGetLoginApi(
       userName,
       password
       )
@@ -132,15 +132,19 @@ export class AuthService {
   // set up the timer for refresh token expiry
   autoLogout(refreshTokenExpirationDuration: number) {
     //console.log('in auth.autologout');
+    if (this.refreshTokenExpirationTimer) {
+      clearTimeout(this.refreshTokenExpirationTimer);
+    }
+
     this.refreshTokenExpirationTimer = setTimeout(() => {
-      this.logout;
+      this.logout();
     }, refreshTokenExpirationDuration);
   }
 
   // called when the access token expires
   refresh() {
     //console.log('in auth.refresh: refreshing access token');
-    this.systemService.getRefreshApi()
+    this.systemService.systemGetRefreshApi()
       .pipe(
         catchError(err => {
           //console.log("error refreshing access token");

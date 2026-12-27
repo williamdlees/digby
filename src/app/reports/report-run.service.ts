@@ -1,4 +1,4 @@
-import {Component, Injectable} from '@angular/core';
+import {Component, Injectable, ChangeDetectionStrategy} from '@angular/core';
 import {ReportParamsDialogComponent, SampleCoverage} from './report-params-dialog/report-params-dialog.component';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {ReportRunDialogComponent} from './report-run-dialog/report-run-dialog.component';
@@ -11,6 +11,7 @@ import {ReportsListDataSource} from './reports-list-data.source';
 
 @Component({
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 @Injectable({
@@ -61,11 +62,12 @@ export class ReportRunService {
     );
   }
 
-  runReport(report, format, species, genDataSets, genSampleFilters, repDataSets, repSampleFilters, reportParams) {
+  runReport(report, format, species, genDataSets, genSampleFilters, repDataSets, repSampleFilters, reportParams, initialValues = null) {
     if (!reportParams) {      // if the params aren't pre-cooked, check if this report requires them and, if so, display a dialog
       if (report.params.length > 0 || report.filter_params) {
         const modalRef = this.modalService.open(ReportParamsDialogComponent, {size: 'm'});
         modalRef.componentInstance.report = report;
+        modalRef.componentInstance.initialValues = initialValues;
 
         let filterParams = null;
 

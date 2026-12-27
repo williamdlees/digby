@@ -1,0 +1,80 @@
+<div class="alignment-panel">
+  <div class="alignment-toolbar">
+    <span class="alignment-caption">
+      Differences from the first allele. <code>---</code> matches the reference,
+      lower case marks a substitution, <code>...</code> is an IMGT gap.
+    </span>
+
+    <div class="alignment-controls">
+      <label for="codonWrap">Codons per line</label>
+      <select id="codonWrap" [(ngModel)]="codonWrap" (ngModelChange)="onWrapChange()">
+        @for (option of wrapOptions; track option) {
+          <option [ngValue]="option">{{ option }}</option>
+        }
+      </select>
+      <button type="button" (click)="copyToClipboard()" [disabled]="!alignment">Copy</button>
+      <button type="button" (click)="download()" [disabled]="!alignment">Download</button>
+    </div>
+  </div>
+
+  @if (isFetching) {
+    <div class="alignment-status">Building alignment…</div>
+  } @else if (error) {
+    <div class="alignment-status alignment-error">{{ error }}</div>
+  } @else if (!alignment) {
+    <div class="alignment-status">Select an ASC to see its alignment.</div>
+  } @else {
+    @if (legend.length) {
+      <div class="alignment-legend">
+        <button type="button" class="legend-toggle" (click)="showLegend = !showLegend">
+          {{ showLegend ? '▾' : '▸' }}
+          {{ legend.length }} name{{ legend.length === 1 ? '' : 's' }} shortened
+        </button>
+        @if (showLegend) {
+          <table>
+            @for (entry of legend; track entry.label) {
+              <tr><td class="legend-label">{{ entry.label }}</td><td>{{ entry.name }}</td></tr>
+            }
+          </table>
+        }
+      </div>
+    }
+    @if (profile.alleles) {
+      <figure class="variability">
+        <figcaption>
+          Where {{ profile.alleles }} allele{{ profile.alleles === 1 ? '' : 's' }} differ from {{ reference }}. Bar height is the share of
+          alleles with a base change in that codon; the dark part changes the amino acid.
+        </figcaption>
+        <svg class="var-bars" [attr.viewBox]="'0 0 ' + profile.codons.length + ' ' + barHeight" preserveAspectRatio="none" aria-hidden="true">
+          @for (r of regions; track r.name) {
+            @if (r.cdr) {
+              <rect class="cdr-bg" [attr.x]="r.start - 1" y="0" [attr.width]="r.len" [attr.height]="barHeight"></rect>
+            }
+          }
+          @for (c of profile.codons; track c.codon) {
+            @if (c.nt) {
+              <g class="codon" (click)="jumpTo(c.codon)">
+                <title>Codon {{ c.codon }}{{ regionOf(c.codon) }}: {{ c.nt }} of {{ profile.alleles }} alleles differ, {{ c.aa }} change the amino acid. Click to find it in the alignment.</title>
+                <!-- full-height hit area: the bars themselves are a few pixels -->
+                <rect class="hit" [attr.x]="c.codon - 1" y="0" width="1" [attr.height]="barHeight"></rect>
+                <rect class="nt" [attr.x]="c.codon - 0.9" [attr.y]="barY(c.nt)" width="0.8" [attr.height]="barHeight - barY(c.nt)"></rect>
+                <rect class="aa" [attr.x]="c.codon - 0.9" [attr.y]="barY(c.aa)" width="0.8" [attr.height]="barHeight - barY(c.aa)"></rect>
+              </g>
+            }
+          }
+        </svg>
+        @if (regions.length) {
+          <div class="var-regions">
+            @for (r of regions; track r.name) {
+              <div class="var-region" [class.cdr]="r.cdr" [style.flex-grow]="r.len"
+                   [title]="r.name + ', codons ' + r.start + '–' + r.end + ': ' + r.nt + ' vary, ' + r.aa + ' change the amino acid'">
+                <b>{{ r.name }}</b><span>{{ r.nt }} vary · {{ r.aa }} aa</span>
+              </div>
+            }
+          </div>
+        }
+      </figure>
+    }
+    <pre class="alignment-text" #alignText>@if (mark) {<span class="codon-mark" [style.left.px]="mark.left" [style.top.px]="mark.top" [style.width.px]="mark.width" [style.height.px]="mark.height"></span>}@for (row of rows; track $index) {@if (row.name) {<button type="button" class="allele-link" (click)="drill.drill('allele', row.full)">{{ row.name }}</button>}@if (row.ruler) {@for (p of row.ruler; track $index) {@if (p.codon) {<span [attr.data-codon]="p.codon">{{ p.text }}</span>} @else {{{ p.text }}}}} @else {{{ row.rest }}}{{ '\n' }}}</pre>
+  }
+</div>

@@ -1,16 +1,14 @@
-import { enableProdMode, provideAppInitializer, inject, importProvidersFrom } from '@angular/core';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-
+import { enableProdMode, provideAppInitializer, inject, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 import { apiConfigFactory } from './app/app.module';
 import { environment } from './environments/environment';
 import { RequestCache } from './app/shared/http_cache';
 import { AuthService } from './app/auth/auth.service';
 import { ReportsService, GenomicService, RepseqService, SystemService, BASE_PATH, Configuration, ConfigurationParameters, ApiModule } from 'projects/digby-swagger-client';
 import { ReportRunService } from './app/reports/report-run.service';
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { CachingInterceptor } from './app/shared/caching_interceptor';
 import { AuthInterceptorService } from './app/auth/auth-interceptor.service';
-import { RouteReuseStrategy, provideRouter, Routes } from '@angular/router';
+import { RouteReuseStrategy, provideRouter, withInMemoryScrolling, withRouterConfig, Routes } from '@angular/router';
 import { CustomReuseStrategy } from './app/shared/route-reuse-strategy';
 import { appInitializer } from './app/auth/auth.initializer';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
@@ -31,7 +29,9 @@ import { GenExploreDataComponent } from './app/gen-explore-data/gen-explore-data
 import { GenSampleComponent } from './app/gen-sample/gen-sample.component';
 import { GenGeneTableComponent } from './app/gen-gene-table/gen-gene-table.component';
 import { GeneBrowserComponent } from './app/gene-browser/gene-browser.component';
-import { RefbookComponent } from './app/refbook/refbook.component';
+import { DownloadsComponent } from './app/downloads/downloads.component';
+import { DashRefbookComponent } from './app/dash-refbook/dash-refbook.component';
+import { DashQtlComponent } from './app/dash-qtl/dash-qtl.component';
 import { ReportsComponent } from './app/reports/reports.component';
 import { QuickRefComponent } from './app/home/quick-ref/quick-ref.component';
 import { UserGuideComponent } from './app/home/user-guide/user-guide.component';
@@ -55,26 +55,32 @@ const params: ConfigurationParameters = {
     basePath: environment.apiBasePath,
   };
 const appRoutes: Routes = [
-  { path: '', component: HomeComponent, canActivate: [AuthGuard] },
+  { path: '', title: 'VDJbase', component: HomeComponent, canActivate: [AuthGuard] },
   // AIRR-seq menu
-  { path: 'datarep', component: RepExploreDataComponent, canActivate: [AuthGuard] },
-  { path: 'samplerep/:onlySelectedSamples', component: RepSampleComponent, canActivate: [AuthGuard] },
-  { path: 'generep', component: RepGeneTableComponent, canActivate: [AuthGuard] },
-  { path: 'generep/:species/:dataset/:alleleName', component: RepGeneTableComponent, canActivate: [AuthGuard] },
+  { path: 'datarep', title: 'AIRR-seq data | VDJbase', component: RepExploreDataComponent, canActivate: [AuthGuard] },
+  { path: 'samplerep/:onlySelectedSamples', title: 'AIRR-seq samples | VDJbase', component: RepSampleComponent, canActivate: [AuthGuard] },
+  { path: 'generep', title: 'AIRR-seq alleles | VDJbase', component: RepGeneTableComponent, canActivate: [AuthGuard] },
+  { path: 'generep/:species/:dataset/:alleleName', title: 'AIRR-seq alleles | VDJbase', component: RepGeneTableComponent, canActivate: [AuthGuard] },
   // Genomics menu
-  { path: 'datagen', component: GenExploreDataComponent, canActivate: [AuthGuard] },
-  { path: 'genesample/:onlySelectedSamples', component: GenSampleComponent, canActivate: [AuthGuard] },
-  { path: 'genetable', component: GenGeneTableComponent, canActivate: [AuthGuard] },
-  { path: 'genebrowser/:speciesName/:refName', component: GeneBrowserComponent, canActivate: [AuthGuard] },
-  // Analysis menu
-  { path: 'reference_book/:species', component: RefbookComponent, canActivate: [AuthGuard] },
-  { path: 'reports', component: ReportsComponent, canActivate: [AuthGuard] },
+  { path: 'datagen', title: 'Genomic data | VDJbase', component: GenExploreDataComponent, canActivate: [AuthGuard] },
+  { path: 'genesample/:onlySelectedSamples', title: 'Genomic samples | VDJbase', component: GenSampleComponent, canActivate: [AuthGuard] },
+  { path: 'genetable', title: 'Genomic alleles | VDJbase', component: GenGeneTableComponent, canActivate: [AuthGuard] },
+  { path: 'genebrowser/:speciesName/:refName', title: 'Gene browser | VDJbase', component: GeneBrowserComponent, canActivate: [AuthGuard] },
+  // dashboards and reports
+  // kept because a paper cites it; the page is no longer in the menu (D5)
+  { path: 'reference_book/:species', redirectTo: '' },
+  { path: 'dash_refbook', title: 'Allele Reference | VDJbase', component: DashRefbookComponent, canActivate: [AuthGuard] },
+  { path: 'dash_qtl', title: 'Gene Usage QTL | VDJbase', component: DashQtlComponent, canActivate: [AuthGuard] },
+  // one route for every doc page; the slug is looked up in DOCS_PAGES and the
+  // component lazy-loaded, so a new page needs no change here
+  { path: 'reports', title: 'Reports | VDJbase', component: ReportsComponent, canActivate: [AuthGuard] },
+  { path: 'downloads', title: 'Downloads | VDJbase', component: DownloadsComponent, canActivate: [AuthGuard] },
   // Help menu
-  { path: 'quick-ref', component: QuickRefComponent, canActivate: [AuthGuard] },
-  { path: 'user-guide', component: UserGuideComponent, canActivate: [AuthGuard] },
-  { path: 'licensing', component: LicensingComponent, canActivate: [AuthGuard] },
-  { path: 'auth', component: AuthComponent },
-  { path: '**', component: HomeComponent, canActivate: [AuthGuard] },
+  { path: 'quick-ref', title: 'Quick reference | VDJbase', component: QuickRefComponent, canActivate: [AuthGuard] },
+  { path: 'user-guide', title: 'User guide | VDJbase', component: UserGuideComponent, canActivate: [AuthGuard] },
+  { path: 'licensing', title: 'Licensing | VDJbase', component: LicensingComponent, canActivate: [AuthGuard] },
+  { path: 'auth', title: 'Sign in | VDJbase', component: AuthComponent },
+  { path: '**', title: 'VDJbase', component: HomeComponent, canActivate: [AuthGuard] },
 ];
 
 
@@ -86,6 +92,7 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
     providers: [
+        provideZoneChangeDetection(),
         importProvidersFrom(BrowserModule, FormsModule, ReactiveFormsModule, NgbModule, MatInputModule, MatTableModule, MatPaginatorModule, MatSortModule, MatProgressSpinnerModule, ApiModule.forRoot(apiConfigFactory), NgMultiSelectDropDownModule.forRoot(), FilterModule, MatIconModule, MatMenuModule, MatCheckboxModule, DragDropModule, MatCardModule, ObserversModule, ResizableModule, GoogleChartsModule, MatTooltipModule),
         RequestCache,
         AuthService,
@@ -102,9 +109,12 @@ bootstrapApplication(AppComponent, {
             const initializerFn = (appInitializer)(inject(AuthService));
             return initializerFn();
         }),
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideAnimations(),
-        provideRouter(appRoutes)
+        provideRouter(appRoutes, withRouterConfig({ paramsInheritanceStrategy: 'emptyOnly' }), withInMemoryScrolling({
+      // both dashboards restore scroll on back, which needs this
+      anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled',
+    }))
     ]
 })
   .catch(err => console.error(err));

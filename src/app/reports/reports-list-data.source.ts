@@ -43,7 +43,7 @@ export class ReportsListDataSource implements DataSource<ReportList> {
         this.loadingSubject.next(true);
         this.errorSubject.next(null);
 
-        this.reportsService.getReportsApi(
+        this.reportsService.reportsGetReportsApi(
           this.geneTableSelection.species, this.geneTableSelection.datasets.join(','), this.geneTableSelection.repSeqs.join(',')
         ).pipe(
           retryWithBackoff(),

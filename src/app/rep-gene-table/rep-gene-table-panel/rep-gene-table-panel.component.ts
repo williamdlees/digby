@@ -7,7 +7,8 @@ import {
   ViewChild,
   AfterViewInit,
   ViewEncapsulation,
-  ElementRef
+  ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { RepseqService } from 'projects/digby-swagger-client';
 import { GeneTableSelection } from '../../gene-table-selector/gene-table-selector.model';
@@ -45,14 +46,12 @@ import { FilterComponent } from '../../table/filter/filter.component';
     styleUrls: ["./rep-gene-table-panel.component.css"],
     providers: [],
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, ColumnSorterComponent, MatMenuTrigger, FormsModule, MatPaginator, MatTable, TableResizeDirective, MatColumnDef, MatHeaderCellDef, MatHeaderCell, ColumnResizeDirective, FilterComponent, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatMenu, MatMenuContent, AsyncPipe]
 })
 export class RepGeneTablePanelComponent
   implements AfterViewInit, OnInit, OnDestroy
 {
-  // TODO: Skipped for migration because:
-  //  Your application code writes to the input. This prevents migration.
-  @Input() selection: GeneTableSelection;
   @ViewChild(MatPaginator) paginator: MatPaginator;
   @ViewChild(MatTable) table: MatTable<string>;
   @ViewChild("searchBox", { static: true }) searchBox: ElementRef;
@@ -70,6 +69,7 @@ export class RepGeneTablePanelComponent
     "novel",
     "max_kdiff",
   ];
+  selection: GeneTableSelection;
   allColumns = columnInfo;
   lastLoadedColumns = [];
   paginatorSubscription = null;
@@ -110,7 +110,15 @@ export class RepGeneTablePanelComponent
     private reportRunService: ReportRunService,
     private route: ActivatedRoute,
     ) {
-    this.route.params.subscribe((params) => (this.params = params));
+    this.route.params.subscribe((params) => {
+      const another = this.params && params.alleleName && params.alleleName !== this.params.alleleName;
+      this.params = params;
+      // the page is kept alive, so a later link to another allele arrives here after the first search ran
+      if (another && this.paramState === "post selection") {
+        this.searchBox.nativeElement.value = params.alleleName;
+        this.quickSearch(params.alleleName);
+      }
+    });
   }
 
   ngOnInit() {
@@ -239,7 +247,7 @@ export class RepGeneTablePanelComponent
       }
     }
   }
-  
+
   onSelectedIdsChange() {
     if (this.isSelectedGenesChecked && this.samplesSelected) {
       this.applyFilter({

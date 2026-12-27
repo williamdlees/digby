@@ -1,11 +1,11 @@
-import {Component, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
+import {Component, OnInit, ViewChild, ViewEncapsulation, ChangeDetectionStrategy} from '@angular/core';
 import {GeneTableSelection} from '../../gene-table-selector/gene-table-selector.model';
 import {GeneTableSelectorService} from '../../gene-table-selector/gene-table-selector.service';
 import { RepseqService } from 'projects/digby-swagger-client';
 import { GoogleChartsModule, ChartType } from 'angular-google-charts';
 import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import {debounceTime} from "rxjs/operators";
-import {environment} from '../../../environments/environment';
+import { StudyTableComponent } from '../../shared/study-table/study-table.component';
 
 
 
@@ -15,7 +15,8 @@ import {environment} from '../../../environments/environment';
     styleUrls: ['./rep-explore-data-panel.component.css'],
     encapsulation: ViewEncapsulation.None // needed for css styling on mat-menu-panel
     ,
-    imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, GoogleChartsModule]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, GoogleChartsModule, StudyTableComponent]
 })
 
 export class RepExploreDataPanelComponent implements OnInit {
@@ -26,7 +27,6 @@ export class RepExploreDataPanelComponent implements OnInit {
   datasetInfo = null;
   loading = false;
   error = null;
-  apibasePath = environment.apiBasePath;
   barChartType = ChartType.BarChart;
   pieChartType = ChartType.PieChart;
   @ViewChild('datasetInfoTable') datasetInfoTable: MatTable<any>;
@@ -55,7 +55,7 @@ export class RepExploreDataPanelComponent implements OnInit {
             if (this.dataset.length === 1) {
               this.error = null;
               this.loading = true;
-              this.repseqService.getDataSetInfoApi(this.species, this.dataset[0]).subscribe( (info) => {
+              this.repseqService.repseqGetDataSetInfoApi(this.species, this.dataset[0]).subscribe( (info) => {
                 this.loading = false;
                 this.datasetInfo = info;
               });

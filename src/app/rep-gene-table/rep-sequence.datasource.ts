@@ -35,7 +35,7 @@ export class RepSequenceDataSource implements DataSource<RepSequence> {
         this.errorSubject.next(null);
 
         if (species && refSeq) {
-          this.repseqService.getSequencesApi(species, refSeq, pageIndex, pageSize, filter, sortBy, cols).pipe(
+          this.repseqService.repseqGetSequencesApi(species, refSeq, pageIndex, pageSize, filter, sortBy, cols).pipe(
             retryWithBackoff(),
             catchError(error => {
               this.errorSubject.next(error);

@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewEncapsulation, Input} from '@angular/core';
+import {Component, OnInit, ViewEncapsulation, Input, ChangeDetectionStrategy} from '@angular/core';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import {Subject} from 'rxjs';
@@ -18,12 +18,14 @@ export interface SampleCoverage {
     styleUrls: ['./report-params-dialog.component.css'],
     encapsulation: ViewEncapsulation.None // needed for css styling
     ,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, NgMultiSelectDropDownModule]
 })
 export class ReportParamsDialogComponent implements OnInit {
   @Input() report;
   @Input() filterParams;
   @Input() sampleCoverage: SampleCoverage;
+  @Input() initialValues: Record<string, string> = null;   // e.g. a sequence passed in the URL
   myFormGroup: FormGroup;
   params = [];
   scopeText : string
@@ -84,10 +86,11 @@ export class ReportParamsDialogComponent implements OnInit {
   }
 
   private add_fields(t, group) {
+    const initial = this.initialValues?.[t.id];
     if (t.type === 'select' && t.options.length > 0) {
-      group[t.id] = new FormControl(t.options[0]);
+      group[t.id] = new FormControl(t.options.includes(initial) ? initial : t.options[0]);
     } else {
-      group[t.id] = new FormControl('');
+      group[t.id] = new FormControl(initial ?? '');
     }
 
     this.params.push(t);

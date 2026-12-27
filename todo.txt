@@ -1,0 +1,33 @@
+Allele reference overview page
+- have to scroll down to find gene selection in the LH column. This doesn't feel ideal - could we move it further up, or condense the column so it will show up on a 1024x7687 screen?
+- hover-over an alele name with a ~ could show the whole name?
+- Allow the plot to switch between proportion of samples and count of samples to make the comparison between genomic and airr-seq more representative. MAke proportion the default.
+- Truncated alleles (e.g. IGHV1-69*01_12_13 should probably be filtered out by default. Need a control for this.
+- Should we also filter out truncated studies by default? Otherwise they will bias the overall expression levels (for example the overall level of IGHV1-69*01 will be artificially depressed because some studies combine its count with *12 and *13 rather than showing it separately)
+Allele names page
+- needs a reference to the naming article in help . The article needs expansion to cover the ~ notation
+
+Should we include constant region alleles?
+
+Downloads page
+- Should show Human IGH by default rather than Rhesus IGH
+- Genotypes and Haplotypes don't show for Rhesus
+- Genotypes don't show for Human - this is the genotype path issue, now fixed in latest db 
+
+Gene usage QTL
+
+I think it would be useful if, when selecting a project, there was a link to the journal article and also a to a help page
+
+- on "start from a variant" I get a message "No gene annotation is configured on this server, so only the variants are drawn. The track is empty because the annotation is missing, not because the region is. "
+  is this because my backend is missing some data?
+
+Home Page
+- include overall counts of species, repertoires, genomic samples in top right
+- change "Download curated data" button legend to "Download n annotated AIRR-Seq repertoires" - can we calculate a count here?
+- Dashboards should be first card I think
+
+User Guide and Help Links
+ I have removed the links to the now-outdated User Guide and, Guide to Reports and Glossary. Mostly this material is covered in the Help articles, but do we want to write new material for news and documentation?
+ I have left the User Guide component in place in case we want to use it, but there are no links to it at the moment. DO we want to write a PDF User Guide?
+ Do we want to add anything to the Quick Reference to cover Allele Reference and QTL pages?
+

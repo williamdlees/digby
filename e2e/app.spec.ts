@@ -87,7 +87,7 @@ test('home search finds results and curated-data selection opens the chosen down
   await siteSearch.press('Escape');
   await expect(page.locator('#site-results')).toBeHidden();
 
-  await page.getByRole('button', { name: 'Download curated data' }).click();
+  await page.getByRole('button', { name: 'Download annotated repertoires' }).click();
   const species = page.locator('#dl-species');
   await expect(species.locator('option')).not.toHaveCount(0);
   await species.selectOption({ label: 'Human' });
